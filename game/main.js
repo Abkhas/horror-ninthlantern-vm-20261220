@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.12); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.50); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.62); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -198,6 +198,15 @@ function updateHUD() {
   if (!refitMode) document.getElementById('forkTitle').textContent =
     wait.routeId ? 'WATER AT YOUR KNEES — SHE WAITS ' + wait.label
       : "WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE";
+  // Move-next hint, read off the same lane memory she moves on: the
+  // least-repeated lane is the one she is not guarding — yet.
+  const safest = ROUTES.slice().sort((a, b) =>
+    state.brightRouteRepeats[a.id] - state.brightRouteRepeats[b.id])[0];
+  document.getElementById('moveNext').textContent = wait.routeId
+    ? 'MOVE NEXT: ' + safest.id.toUpperCase() +
+      (state.brightRouteRepeats[safest.id] === 0 ? ' UNSEEN' : ' LEAST KNOWN') +
+      ' — SHE GUARDS ' + wait.routeId.toUpperCase() + ' ▲ SALTED CORNERS'
+    : 'MOVE NEXT: VARY THE LANE — NO PATTERN LOCKED YET';
   mara.userData.menace = state.mothLearn;
   mara.userData.refits = state.refitsOwned;
 }
@@ -232,15 +241,14 @@ function stageShot(n) {
     state.lastChoice = 'THREW A WICK SHE ALREADY KNEW';
     state.deathCause = 'SHE STEPPED OUT OF THE CONE EDGE';
     state.mode = 'death'; showDeath();
-  } else if (n === '3') { // refit bench by the second dry seal, room 8
-    player.x = -3.2; player.z = -92; mothPos.x = 4.6; mothPos.z = -101; state.room = 7;
-    state.oil = 74; state.breath = 66; state.bright = true; state.mothLearn = .64;
+  } else if (n === '3') { // room 8 play frame: she flanks the right stalls,
+    // the thrown decoy wick burns ignored in the left lane — bait learned
+    player.x = -2.8; player.z = -91; mothPos.x = 2.4; mothPos.z = -96.5; state.room = 7;
+    state.oil = 74; state.breath = 66; state.bright = true; state.mothLearn = .87;
     state.tideSeconds = 121;
     state.brightRouteSeconds.right = 5.0; state.brightRouteRepeats.right = 3;
     state.brightRouteSeconds.left = .6; state.brightRouteRepeats.left = 1;
-    toggleRefits(true);
-    document.getElementById('forkTitle').textContent =
-      'ROOM 8 · SECOND SEAL LIT — 12 REFITS COST OIL, SHE LEARNS TRICKS';
+    state.brightRouteRepeats.centre = 0;
   } else if (n === '4') { // escape at the dry door, third seal lit
     player.x = -1.6; player.z = -160; mothPos.x = 3.9; mothPos.z = -162.6; state.room = 11;
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
@@ -325,7 +333,7 @@ function frame() {
   let camX = player.x * .6 - 3.1, camY = 3.4, camZ = player.z + 9.4;
   let lookX = player.x * .5 + 2.0, lookY = 3.4, lookZ = player.z - 13;
   if (shot === '2') { camX = player.x - 4.6; camY = 2.9; camZ = player.z + 8.6; lookX = 1.8; lookY = 3.1; lookZ = player.z - 12; }
-  if (shot === '3') { camX = -6.3; camY = 3.6; camZ = -84.5; lookX = 1.2; lookY = 2.8; lookZ = -99; }
+  if (shot === '3') { camX = -5.9; camY = 3.3; camZ = -82.5; lookX = 0.9; lookY = 3.2; lookZ = -98; }
   if (shot === '4') { camX = -6.4; camY = 5.3; camZ = -147.5; lookX = .6; lookY = 3.0; lookZ = -164; }
   if (!shot) { camX += mouseYaw * 4; camY += mousePitch * 2.4; lookX += mouseYaw * 7; }
   camera.position.lerp(new THREE.Vector3(camX, camY, camZ), shot ? 1 : .08);

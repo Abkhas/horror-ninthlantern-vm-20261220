@@ -71,7 +71,7 @@ function buildMaterials() {
   MAT.sack = new THREE.MeshStandardMaterial({ color: 0x9a8a68, roughness: 1 });
   MAT.jar = new THREE.MeshStandardMaterial({ color: 0x7a4a2e, roughness: .6 });
 }
-const hangingLanterns = [], splashRings = [], bells = [];
+const hangingLanterns = [], splashRings = [], bells = [], decoyWicks = [];
 let rainLines, rainPos, exitDoorGlow, forkBrightDoor, forkDarkDoor, ninthLanternMesh;
 function makeLantern(scale) {
   const g = new THREE.Group();
@@ -255,6 +255,34 @@ function buildRouteRibbons() {
     print.position.set((i % 2 ? .55 : -.55), .095, -18 - i * 4.6);
     scene.add(print);
   }
+  // Ambush corners salted in the flood: red X marks where the centre
+  // lane narrows — she marked them, Mara can read them before she steps.
+  [-24.5, -31, -38, -88, -95, -102].forEach(z => [-1.35, 1.35].forEach(x => {
+    [Math.PI / 4, -Math.PI / 4].forEach(a => {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .20),
+        new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: .92, depthWrite: false }));
+      bar.rotation.x = -Math.PI / 2; bar.rotation.z = a;
+      bar.position.set(x, .11, z); scene.add(bar);
+    });
+  }));
+  // Thrown decoy wicks still burning in the left lane — bait she has
+  // already learned to ignore, left alight as proof of the trick.
+  [[-3.4, -26.5], [-3.6, -95]].forEach(([x, z]) => {
+    const g = new THREE.Group();
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, .22, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: .8 }));
+    dish.position.y = .16; g.add(dish);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(.30, 1.15, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .95 }));
+    flame.position.y = .85; g.add(flame);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(.15, .7, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfff3d6 }));
+    core.position.y = .72; g.add(core);
+    const light = new THREE.PointLight(0xff9d3e, 9, 15, 1.4);
+    light.position.y = 1.1; g.add(light);
+    g.position.set(x, 0, z); scene.add(g);
+    decoyWicks.push({ flame, core, light, phase: Math.random() * 6 });
+  });
 }
 function buildRain() {
   const N = 900; rainPos = new Float32Array(N * 6);
@@ -284,6 +312,11 @@ function animateWorld(t, dt, focusZ) {
     h.pivot.rotation.x = Math.cos(t * .9 + h.phase) * .09;
   });
   bells.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.7 + i * 2.1) * .07; });
+  decoyWicks.forEach(w => {
+    const f = .86 + Math.sin(t * 11 + w.phase) * .14 + Math.sin(t * 23 + w.phase) * .07;
+    w.flame.scale.set(f, 1.15 - f * .22, f); w.core.scale.setScalar(f);
+    w.light.intensity = 8 + Math.sin(t * 13 + w.phase) * 2.2;
+  });
   splashRings.forEach(r => {
     const p = (t * .7 + r.userData.phase) % 1;
     r.scale.setScalar(.5 + p * 1.7);
