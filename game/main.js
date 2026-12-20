@@ -29,11 +29,18 @@ const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
 const keys = {};
 let mouseYaw = 0, mousePitch = 0, toastTimer = 0;
+let lastMothShift = 'cone-edge';
 addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
   if (e.key === '1') applyFork(1);
   if (e.key === '2') applyFork(2);
-  if (e.key.toLowerCase() === 'f') { state.bright = !state.bright; toast(state.bright ? 'BURNING BRIGHT — SHE CAN SEE YOU' : 'DIMMED — SHE LOSES YOUR ROUTE'); }
+  if (e.key.toLowerCase() === 'f') {
+    state.bright = !state.bright;
+    const wait = mothIntercept(state);
+    toast(state.bright ? 'BURNING BRIGHT — SHE CAN SEE YOU'
+      : wait.routeId ? 'DIMMED — BUT SHE WAITS ' + wait.label
+      : 'DIMMED — SHE LOSES YOUR ROUTE');
+  }
   if (e.key.toLowerCase() === 'e') tryLightNinth();
   if (e.key.toLowerCase() === 'r') restart();
 });
@@ -61,6 +68,7 @@ function tryLightNinth() {
 }
 function restart() {
   state = newState();
+  lastMothShift = 'cone-edge';
   player.x = -1.6; player.z = -30; mothPos.x = 3.1; mothPos.z = -44;
   document.getElementById('panel').style.display = 'none';
   document.getElementById('fork').style.display = '';
@@ -98,9 +106,16 @@ function updateHUD() {
   document.getElementById('room').textContent =
     'ROOM ' + (state.room + 1) + ' OF 7 · ' + ROOMS[state.room].name;
   document.getElementById('route').textContent = 'ROUTE: ' + routeForX(player.x).name;
-  document.getElementById('threat').textContent = state.bright
-    ? 'MOTHWIFE: LEARNING YOUR ROUTE ' + Math.round(state.mothLearn * 100) + '%'
-    : 'MOTHWIFE: LOST IN THE DARK';
+  // The threat line names her actual wait, not a bare percentage: once
+  // bright repeats lock a lane she is on that rail (or in the open
+  // centre), and the repeat count tells Mara exactly what taught her.
+  const wait = mothIntercept(state);
+  document.getElementById('threat').textContent = wait.routeId
+    ? 'MOTHWIFE: ' + wait.label + ' · ' + wait.repeats + ' BRIGHT REPEATS · ' +
+      Math.round(wait.confidence * 100) + '%'
+    : state.bright
+      ? 'MOTHWIFE: LEARNING YOUR ROUTE ' + Math.round(state.mothLearn * 100) + '%'
+      : 'MOTHWIFE: LOST IN THE DARK';
   document.getElementById('lanterns').innerHTML =
     '●'.repeat(state.lanternsLit) + '<span>' +
     (state.lanternsLit >= 9 ? ' 9TH LIT' : ' ○ 9TH DARK') + '</span>';
@@ -112,9 +127,15 @@ function stageShot(n) {
   if (n === '1') { // cover: priced fork, Mara foreground, Mothwife at cone edge
     player.x = -1.7; player.z = -30; mothPos.x = 2.4; mothPos.z = -37.4; state.room=1;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .45;
+    // One bright centre run shown so far: watched, not yet predicted.
+    state.brightRouteSeconds.centre = 1.4; state.brightRouteRepeats.centre = 1;
   } else if (n === '2') { // corridor chase: she is close, Mara running
     player.x = -.8; player.z = -84; mothPos.x = -3.7; mothPos.z = -91.5; state.room=3;
     state.oil = 38; state.breath = 44; state.bright = true; state.mothLearn = .78;
+    // Three bright repeats down the left arcade: she has shifted onto
+    // the left rail to wait, and Mara has just broken into the open.
+    state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;
+    state.brightRouteSeconds.centre = .8; state.brightRouteRepeats.centre = 1;
     state.tideSeconds = 96;
     document.getElementById('forkTitle').textContent = 'SHE LEARNED YOUR ROUTE — RUN OR GO DARK';
     document.querySelector('#opt1 span').innerHTML = 'KEEP BURNING<small>SEE EVERY DOOR · −40 OIL · SHE CLOSES IN</small>';
@@ -122,6 +143,10 @@ function stageShot(n) {
   } else if (n === '3') { // lantern room: ring of 8 lit + dark 9th, refits
     player.x = -3.9; player.z = -150; mothPos.x = 4.3; mothPos.z = -159.5; state.room=6;
     state.oil = 47; state.breath = 58; state.bright = true; state.tideSeconds = 74;
+    // Repeated bright runs through the right stalls put her on the
+    // right rail by the ninth lantern; Mara approaches down the left.
+    state.brightRouteSeconds.right = 5.0; state.brightRouteRepeats.right = 3;
+    state.brightRouteSeconds.left = .6; state.brightRouteRepeats.left = 1;
     document.getElementById('forkTitle').textContent = 'ROOM 7 — REFIT BEFORE YOU LIGHT THE 9TH';
     document.querySelector('#opt1 span').innerHTML = 'WIDE WICK · 18 OIL<small>CONE +35% · SEE HER WINGS</small>';
     document.querySelector('#opt2 span').innerHTML = 'NINTH MATCH · 30 OIL<small>LIGHT THE 9TH FROM 3M FARTHER</small>';
@@ -138,6 +163,7 @@ function stageShot(n) {
   moth.position.set(mothPos.x, 0, mothPos.z);
   moth.rotation.y = Math.PI + .35;
   mara.userData.bright = state.bright;
+  lastMothShift = mothIntercept(state).shift;
   updateHUD();
 }
 if (shot) stageShot(shot); else stageShot('1');
@@ -162,12 +188,30 @@ function frame() {
     player.speed = (mx || mz) ? (running ? 1 : .55) : 0;
     if (mx || mz) player.heading = Math.atan2(mx, -mz) * .5;
     tickSystems(state, dt, { x: player.x, z: player.z, moving: !!(mx || mz), running });
-    // Mothwife AI: drifts to the cone edge ahead, closes when bright,
-    // overshoots into the stalls when Mara goes dark.
-    const targetX = state.bright ? player.x + 3.4 : (player.x > 0 ? -5.4 : 5.4);
+    // Mothwife AI: with no locked lane she drifts to the cone edge ahead
+    // (and overshoots into the stalls when Mara goes dark). Once bright
+    // repeats lock a prediction she abandons the cone edge and shifts to
+    // wait on that lane itself — the stall rail for a side route, the
+    // open centre for a centre route — bright or dark. Confidence makes
+    // the shift faster; if Mara is currently showing a different lane,
+    // she is committed to the wrong wait and crosses back slowly, which
+    // is the visible reward for varying the bright route.
+    const wait = mothIntercept(state);
+    if (wait.shift !== lastMothShift) {
+      toast(wait.routeId
+        ? 'SHE HAS YOUR ROUTE — SHE WAITS ' + wait.label
+        : 'SHE LOST THE PATTERN — BACK TO THE CONE EDGE');
+      lastMothShift = wait.shift;
+    }
+    const targetX = wait.routeId ? wait.x
+      : state.bright ? THREE.MathUtils.clamp(player.x + 3.4, -5.4, 5.4)
+      : (player.x > 0 ? -5.4 : 5.4);
     const targetZ = player.z - Math.max(4, state.mothDistance);
-    mothPos.x += (targetX - mothPos.x) * dt * .8;
-    mothPos.z += (targetZ - mothPos.z) * dt * .8;
+    const wrongWait = wait.routeId && wait.routeId !== routeForX(player.x).id;
+    const shiftRate = wait.routeId
+      ? (wrongWait ? .45 : .8 + wait.confidence * 1.1) : .8;
+    mothPos.x += (targetX - mothPos.x) * Math.min(1, dt * shiftRate);
+    mothPos.z += (targetZ - mothPos.z) * Math.min(1, dt * .8);
     if (state.mode === 'death') showDeath();
     updateHUD();
   } else {

@@ -36,6 +36,15 @@ function newState() {
     oil: 62, breath: 71, lanternsLit: 8, lanternsTotal: 9,
     room: 2, route: 'centre', bright: true, tideSeconds: 167,
     mothLearn: 0.45, mothDistance: 14, deaths: 0, escapes: 0,
+    // Per-route bright memory: she does not learn "the arcade", she learns
+    // the exact lane Mara keeps showing her. Side lanes are the stall
+    // rails; the centre is the open flood. Repeats are counted both when
+    // Mara re-enters a lane bright and for every sustained 3s bright run.
+    brightRouteSeconds: { left: 0, centre: 0, right: 0 },
+    brightRouteRepeats: { left: 0, centre: 0, right: 0 },
+    lastBrightRoute: null, brightRouteStreak: 0,
+    mothPredictedRoute: null, mothShift: 'cone-edge', mothShiftX: 3.4,
+    mothConfidence: 0,
     refitsOwned: ['sealed-flask'], mode: 'play', forkPending: true,
     waterDepth: 0.42, score: 21860,
   };
@@ -49,6 +58,106 @@ function roomForZ(z) {
   let idx = 0;
   ROOMS.forEach((r, i) => { if (z <= r.z + 13) idx = i; });
   return Math.min(idx, ROOMS.length - 1);
+}
+function routeById(id) {
+  return ROUTES.find(r => r.id === id) || ROUTES[1];
+}
+// Older staged states (and any state built before this revision) get a
+// clean memory instead of crashing the tick or the HUD.
+function ensureMothMemory(s) {
+  if (!s.brightRouteSeconds) s.brightRouteSeconds = { left: 0, centre: 0, right: 0 };
+  if (!s.brightRouteRepeats) s.brightRouteRepeats = { left: 0, centre: 0, right: 0 };
+  ROUTES.forEach(r => {
+    if (!(s.brightRouteSeconds[r.id] >= 0)) s.brightRouteSeconds[r.id] = 0;
+    if (!(s.brightRouteRepeats[r.id] >= 0)) s.brightRouteRepeats[r.id] = 0;
+  });
+  if (s.lastBrightRoute === undefined) s.lastBrightRoute = null;
+  if (!(s.brightRouteStreak >= 0)) s.brightRouteStreak = 0;
+  return s;
+}
+// One bright repeat is worth more than one bright second: a lane she has
+// seen Mara choose again and again is a lane she can wait on.
+function mothMemoryScore(s, id) {
+  ensureMothMemory(s);
+  return s.brightRouteSeconds[id] + s.brightRouteRepeats[id] * 1.6;
+}
+// Decide where she waits. A prediction only locks when one lane both
+// clears the learning threshold (MOTH VEIL raises it, as its refit text
+// promises) and dominates the runner-up — alternating bright lanes keeps
+// her guessing at the cone edge instead of teleporting her certainty
+// between rails. Locked side lanes put her on that stall rail; a locked
+// centre puts her standing in the open flood ahead of Mara.
+function mothIntercept(s) {
+  ensureMothMemory(s);
+  const ranked = ROUTES
+    .map(r => ({ route: r, score: mothMemoryScore(s, r.id), repeats: s.brightRouteRepeats[r.id] }))
+    .sort((a, b) => b.score - a.score);
+  const best = ranked[0], second = ranked[1];
+  const veil = (s.refitsOwned || []).includes('moth-veil') ? 2 : 0;
+  const lockScore = 5.5 + veil;
+  const locked = best.repeats >= 2 && best.score >= lockScore &&
+    best.score >= second.score + 2.2;
+  if (!locked) {
+    s.mothPredictedRoute = null;
+    s.mothShift = 'cone-edge';
+    s.mothShiftX = 3.4;
+    s.mothConfidence = Math.min(0.44, (best.score / lockScore) * 0.44);
+    return {
+      routeId: null, shift: s.mothShift, x: s.mothShiftX,
+      confidence: s.mothConfidence, repeats: Math.floor(best.repeats),
+      watchedRouteId: best.route.id, label: 'AT THE CONE EDGE',
+    };
+  }
+  const route = best.route;
+  s.mothPredictedRoute = route.id;
+  s.mothShift = route.id === 'centre' ? 'open-centre' : route.id + '-rail';
+  s.mothShiftX = route.x;
+  s.mothConfidence = Math.min(1,
+    0.45 + (best.score - lockScore) * 0.06 +
+    Math.min(best.score - second.score, 4) * 0.04);
+  return {
+    routeId: route.id, shift: s.mothShift, x: s.mothShiftX,
+    confidence: s.mothConfidence, repeats: Math.floor(best.repeats),
+    watchedRouteId: route.id,
+    label: route.id === 'centre' ? 'IN THE OPEN CENTRE'
+      : 'ON THE ' + route.id.toUpperCase() + ' RAIL',
+  };
+}
+// Record one tick of route exposure. Bright movement teaches; dim or
+// still movement cools every lane's memory (repeats included, fractionally,
+// so a long dark detour genuinely makes her forget). Lanes Mara is not
+// showing her fade slowly even while bright, which is what lets a genuine
+// route change eventually steal the prediction from the old lane.
+function recordBrightRoute(s, route, dt, moving) {
+  ensureMothMemory(s);
+  if (s.bright && moving) {
+    if (s.lastBrightRoute !== route.id) {
+      s.brightRouteRepeats[route.id] += 1;
+      s.brightRouteStreak = 0;
+      s.lastBrightRoute = route.id;
+    }
+    s.brightRouteSeconds[route.id] += dt;
+    s.brightRouteStreak += dt;
+    while (s.brightRouteStreak >= 3) {
+      s.brightRouteRepeats[route.id] += 1;
+      s.brightRouteStreak -= 3;
+    }
+    ROUTES.forEach(r => {
+      if (r.id !== route.id) {
+        s.brightRouteSeconds[r.id] = Math.max(0, s.brightRouteSeconds[r.id] - dt * 0.18);
+      }
+    });
+  } else {
+    s.lastBrightRoute = null;
+    s.brightRouteStreak = 0;
+    const coolSeconds = (s.bright ? 0.12 : 0.5) * dt;
+    const coolRepeats = (s.bright ? 0 : 0.035) * dt;
+    ROUTES.forEach(r => {
+      s.brightRouteSeconds[r.id] = Math.max(0, s.brightRouteSeconds[r.id] - coolSeconds);
+      s.brightRouteRepeats[r.id] = Math.max(0, s.brightRouteRepeats[r.id] - coolRepeats);
+    });
+  }
+  return mothIntercept(s);
 }
 // One second of simulation. Bright light reveals the exit and feeds her
 // learning; dim light starves both. Running spends breath, wading deep
@@ -65,10 +174,27 @@ function tickSystems(s, dt, input) {
   if (input.running && input.moving) s.breath = Math.max(0, s.breath - 7.5 * dt);
   else if (input.moving) s.breath = Math.max(0, s.breath - 1.6 * dt);
   else s.breath = Math.min(100, s.breath + 5.5 * dt);
-  // She learns the route you repeat in bright light; darkness unteaches her.
-  if (s.bright && input.moving) s.mothLearn = Math.min(1, s.mothLearn + 0.028 * dt);
-  else s.mothLearn = Math.max(0, s.mothLearn - 0.045 * dt);
-  const mothSpeed = 0.55 + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
+  // She learns the route you repeat in bright light; darkness unteaches
+  // her. The prediction is lane-specific: repeating the lane she already
+  // waits on (rail or open centre) feeds her fastest, while showing her a
+  // different bright lane leaves her committed to the wrong wait and buys
+  // Mara distance. Going dark on the predicted lane is still dangerous —
+  // she is already standing there — but dark on any other lane strands her.
+  const intercept = recordBrightRoute(s, route, dt, !!input.moving);
+  const onPredicted = intercept.routeId !== null && intercept.routeId === route.id;
+  const wrongFooted = intercept.routeId !== null && intercept.routeId !== route.id;
+  if (s.bright && input.moving) {
+    let learnRate = 0.028;
+    if (onPredicted) learnRate += 0.035 * intercept.confidence;
+    else if (wrongFooted) learnRate -= 0.02;
+    s.mothLearn = Math.min(1, Math.max(0, s.mothLearn + learnRate * dt));
+  } else {
+    s.mothLearn = Math.max(0, s.mothLearn - (0.045 + (s.bright ? 0 : 0.015)) * dt);
+  }
+  let mothSpeed = 0.55 + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
+  if (onPredicted) mothSpeed += (s.bright ? 0.55 : 0.3) * intercept.confidence;
+  else if (wrongFooted) mothSpeed -= (s.bright ? 0.45 : 0.3) * intercept.confidence;
+  mothSpeed = Math.max(0.08, mothSpeed);
   s.mothDistance = Math.max(0, s.mothDistance - mothSpeed * dt + (input.moving ? 1.9 * dt * route.speed : 0));
   if (s.oil <= 0) { s.mode = 'death'; s.deathCause = 'THE LAST LANTERN DROWNED IN ITS OWN OIL'; }
   if (s.breath <= 0) { s.mode = 'death'; s.deathCause = 'THE WATER TOOK HER BREATH'; }
@@ -77,8 +203,30 @@ function tickSystems(s, dt, input) {
   return s;
 }
 function chooseFork(s, which) {
-  if (which === 1) { s.bright = true; s.oil = Math.max(0, s.oil - 40); s.mothLearn = Math.min(1, s.mothLearn + 0.18); }
-  else { s.bright = false; s.mothLearn = Math.max(0, s.mothLearn - 0.35); s.tideSeconds = Math.max(0, s.tideSeconds - 12); s.mothDistance += 5; }
+  ensureMothMemory(s);
+  if (which === 1) {
+    // Burning bright at a fork is a deliberate, readable choice of lane:
+    // it counts as another bright repeat of the route Mara is standing on,
+    // so repeated bright forks on one rail (or in the open) lock her wait.
+    s.bright = true; s.oil = Math.max(0, s.oil - 40);
+    s.mothLearn = Math.min(1, s.mothLearn + 0.18);
+    const route = routeById(s.route);
+    s.brightRouteRepeats[route.id] += 1;
+    s.brightRouteSeconds[route.id] += 1.2;
+    s.lastBrightRoute = route.id;
+    mothIntercept(s);
+  } else {
+    // Dimming at a fork cools every lane's memory at once; a marginal
+    // prediction drops back to the cone edge instead of surviving intact.
+    s.bright = false; s.mothLearn = Math.max(0, s.mothLearn - 0.35);
+    s.tideSeconds = Math.max(0, s.tideSeconds - 12); s.mothDistance += 5;
+    ROUTES.forEach(r => {
+      s.brightRouteSeconds[r.id] *= 0.55;
+      s.brightRouteRepeats[r.id] *= 0.7;
+    });
+    s.lastBrightRoute = null; s.brightRouteStreak = 0;
+    mothIntercept(s);
+  }
   s.forkPending = false;
   return s;
 }
