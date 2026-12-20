@@ -8,7 +8,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.28;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03100e);
 scene.fog = new THREE.FogExp2(0x041613, 0.016);
@@ -217,7 +217,7 @@ function frame() {
     player.speed = shot === '2' ? 1 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .85 : shot === '3' ? .55 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? .42 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);
@@ -227,8 +227,8 @@ function frame() {
   animateWorld(t, dt, player.z);
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) document.getElementById('toast').style.opacity = 0; }
   // Camera: third-person chase, Mara large in frame, corridor ahead.
-  let camX = player.x * .6 - 3.4, camY = 3.1, camZ = player.z + 9.2;
-  let lookX = player.x * .5 + 1.5, lookY = 2.6, lookZ = player.z - 13;
+  let camX = player.x * .6 - 3.0, camY = 2.55, camZ = player.z + 7.9;
+  let lookX = player.x * .5 + 1.5, lookY = 2.7, lookZ = player.z - 13;
   if (shot === '2') { camX = player.x - 3.9; camY = 3.2; camZ = player.z + 7.8; lookX = 1.6; lookY = 2.6; lookZ = player.z - 13; }
   if (shot === '3') { camX = -6.1; camY = 4.5; camZ = -143.5; lookX = .5; lookY = 2.7; lookZ = -158.5; }
   if (shot === '4') { camX = -6.4; camY = 5.3; camZ = -147.5; lookX = .6; lookY = 3.0; lookZ = -164; }

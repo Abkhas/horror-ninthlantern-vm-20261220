@@ -95,7 +95,7 @@ function animateMara(mara, t, speed) {
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 3.6 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .04 : .115;
+  u.cone.material.opacity = mara.userData.bright === false ? .04 : .17;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
 }
 function buildMothwife() {
