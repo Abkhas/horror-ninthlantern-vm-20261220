@@ -105,7 +105,7 @@ function animateMara(mara, t, speed) {
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x3a5f7d, roughness: .88 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x24425c, roughness: .9 });
   const dressPale = new THREE.MeshStandardMaterial({ color: 0x5b7d99, roughness: .82 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
@@ -113,14 +113,14 @@ function buildMothwife() {
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.8, 2.9, .07, new THREE.MeshBasicMaterial({ color: 0xcfc4a4 }), 0, 2.05, -.62, g);
+  const apron = box(.8, 2.9, .07, new THREE.MeshStandardMaterial({ color: 0xb8ac8c, roughness: .95 }), 0, 2.05, -.62, g);
   apron.rotation.x = .10;
   const collar = new THREE.Mesh(new THREE.TorusGeometry(.3, .11, 8, 18),
     new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.34, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0xd8e4d2 }));
+    new THREE.MeshBasicMaterial({ color: 0x9fb4a4 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
