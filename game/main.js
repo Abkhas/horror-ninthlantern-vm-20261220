@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.12); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.38); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.50); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -141,7 +141,7 @@ function showEscape() {
     '<div><b>' + state.medals.length + '/324</b><label>MEDALS</label></div>' +
     '<div><b>TIDE ' + state.tide + '/9</b><label>SHE REMEMBERS</label></div>' +
     '<div><b>' + Math.round(state.oil) + '</b><label>OIL LEFT</label></div>' +
-    '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
+    '<div><b>' + Math.round(Math.max(state.mothLearn, mothIntercept(state).confidence) * 100) + '%</b><label>SHE KNEW</label></div>' +
     '<div><b>' + state.score.toLocaleString() + '</b><label>SCORE</label></div></div>' +
     '<p>PRESS R — WADE TIDE ' + Math.min(9, state.tide + 1) + ' · SHE KEEPS WHAT SHE LEARNED</p>');
 }
@@ -150,7 +150,7 @@ function showDeath() {
   showPanel('<h1>THE WATER KEEPS HER</h1><p>' + (state.deathCause || 'THE LANTERN WENT OUT') +
     '<br>LAST CHOICE: ' + state.lastChoice +
     '<br>SHE KNEW YOUR ROUTE BEFORE YOU DID</p><div class="stats">' +
-    '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
+    '<div><b>' + Math.round(Math.max(state.mothLearn, mothIntercept(state).confidence) * 100) + '%</b><label>SHE KNEW</label></div>' +
     '<div><b>ROOM ' + (state.room + 1) + '/12</b><label>REACHED</label></div>' +
     '<div><b>' + state.sealsLit + '/3</b><label>DRY SEALS</label></div>' +
     '<div><b>' + fmtClock(state.tideSeconds) + '</b><label>TIDE LEFT</label></div>' +
@@ -211,7 +211,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -3.9; player.z = -23; mothPos.x = 3.4; mothPos.z = -31.5; state.room = 2;
+    player.x = -3.9; player.z = -23; mothPos.x = 1.1; mothPos.z = -28.4; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
@@ -224,7 +224,7 @@ function stageShot(n) {
     state.roomLaneRepeats[1].left = 1; state.roomLaneRepeats[2].centre = 3;
     state.roomLaneRepeats[2].left = 1;
   } else if (n === '2') { // death: she stepped out of the cone edge
-    player.x = -1.2; player.z = -84; mothPos.x = 1.6; mothPos.z = -90.5; state.room = 7;
+    player.x = -1.2; player.z = -84; mothPos.x = 1.1; mothPos.z = -88.8; state.room = 7;
     state.oil = 18; state.breath = 12; state.bright = true; state.mothLearn = .96;
     state.tideSeconds = 58; state.sealsLit = 1;
     state.brightRouteSeconds.centre = 6.2; state.brightRouteRepeats.centre = 4;
@@ -242,7 +242,7 @@ function stageShot(n) {
     document.getElementById('forkTitle').textContent =
       'ROOM 8 · SECOND SEAL LIT — 12 REFITS COST OIL, SHE LEARNS TRICKS';
   } else if (n === '4') { // escape at the dry door, third seal lit
-    player.x = -1.6; player.z = -160; mothPos.x = 4.6; mothPos.z = -164; state.room = 11;
+    player.x = -1.6; player.z = -160; mothPos.x = 3.9; mothPos.z = -162.6; state.room = 11;
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
     state.mothLearn = .71; state.sealsLit = 2;
     state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;

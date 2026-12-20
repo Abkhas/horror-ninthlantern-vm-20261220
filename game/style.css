@@ -32,11 +32,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #scale{position:absolute;left:0;right:0;bottom:9px;text-align:center;z-index:5;font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:1.6px;color:#ffd98a;text-shadow:0 1px 6px #000}
 #keys{position:absolute;left:0;right:0;bottom:9px;text-align:center;z-index:5;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(207,232,221,.72);text-shadow:0 1px 5px #000}
 #panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;pointer-events:none}
-#panel .card{background:rgba(2,10,9,.84);border:2px solid #ffd98a;border-radius:20px;padding:20px 30px;text-align:center;max-width:640px;box-shadow:0 0 60px rgba(255,170,40,.3)}
-#panel h1{font-size:46px;letter-spacing:3px;color:#ffd98a;text-shadow:0 0 30px rgba(255,170,40,.7)}
+#panel .card{background:rgba(2,10,9,.70);border:2px solid #ffd98a;border-radius:20px;padding:20px 30px;text-align:center;max-width:560px;box-shadow:0 0 60px rgba(255,170,40,.3)}
+#panel h1{font-size:54px;letter-spacing:3px;color:#ffd98a;text-shadow:0 0 30px rgba(255,170,40,.7)}
 #panel p{font-family:Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;line-height:1.65;color:#eafff3;margin-top:10px}
 #panel .stats{display:flex;gap:28px;justify-content:center;margin-top:15px}
-#panel .stats div b{display:block;font-size:36px;color:#fff3d6}
+#panel .stats div b{display:block;font-size:43px;color:#fff3d6}
 #panel .stats div label{font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd98a}
 #toast{position:absolute;top:120px;left:50%;transform:translateX(-50%);z-index:6;font-family:Arial,sans-serif;font-size:15px;font-weight:900;letter-spacing:2px;color:#fff3d6;background:rgba(30,6,2,.82);border:1px solid #ff9d5c;border-radius:10px;padding:8px 18px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 
@@ -48,7 +48,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 .lane b{font-size:13px;font-weight:900;color:#fff3d6;letter-spacing:.5px}
 .lane.hot i{color:#ff9d5c}.lane.hot u{background:linear-gradient(90deg,#ff5a2a,#ffb84d)}
 .lane.hot b{color:#ffb84d}
-#habits{margin-top:6px;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.2px;color:#ff9d5c;text-shadow:0 1px 7px #000}
+#habits{display:inline-block;background:rgba(2,10,9,.72);border-radius:7px;padding:3px 8px;margin-top:6px;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.2px;color:#ff9d5c;text-shadow:0 1px 7px #000}
 #seals{margin-top:5px;font-size:17px;letter-spacing:2px;color:#ffb84d}
 #seals span{font-family:Arial,sans-serif;font-size:12px;font-weight:900;color:#ff9d5c;letter-spacing:1px}
 #fork button.learned{background:rgba(24,20,18,.88);border-color:rgba(180,160,140,.5);color:#9a8f80}

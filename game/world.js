@@ -229,7 +229,7 @@ function buildRouteRibbons() {
   // carries her salt footprints — she already waits on that lane.
   const lanes = [
     { x: -4.6, color: 0x2a9d7a, opacity: .20 },
-    { x: 0, color: 0xff5a2a, opacity: .34 },
+    { x: 0, color: 0xff5a2a, opacity: .50 },
     { x: 4.6, color: 0x2a9d7a, opacity: .20 },
   ];
   lanes.forEach(lane => {
@@ -248,8 +248,8 @@ function buildRouteRibbons() {
   });
   // Her salt footprints, alternating down the predicted centre lane.
   for (let i = 0; i < 16; i++) {
-    const print = new THREE.Mesh(new THREE.CircleGeometry(.34, 12),
-      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .78, depthWrite: false }));
+    const print = new THREE.Mesh(new THREE.CircleGeometry(.50, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .96, depthWrite: false }));
     print.rotation.x = -Math.PI / 2;
     print.scale.set(.72, 1.7, 1);
     print.position.set((i % 2 ? .55 : -.55), .095, -18 - i * 4.6);
