@@ -1,17 +1,17 @@
-// THE NINTH LANTERN — systems: oil, breath, lanterns, rooms, routes, refits.
-// Mara Venn, night watchman of the flooded market arcade, carries eight lit
-// lanterns on her frame. The ninth hangs dark in the last room. Light it
-// before the tide bell and the arcade drains; fail, and the water — or the
-// tall Mothwife who haunts the edge of every light cone — takes her.
+// SHE KNOWS YOUR ROUTE — systems: oil, breath, rooms, routes, refits.
+// Mara Venn wades seven drowned rooms to the dry door. The tall Saltwife
+// haunts the edge of her light cone and learns whichever lane Mara repeats
+// in bright light, then waits on that lane. Vary the lane, or go dark and
+// pay in water and breath, or burn bright and pay in oil and being known.
 'use strict';
 const ROOMS = [
   { name: 'THE GATE STALLS', z: 0, note: 'canvas awnings, ankle water' },
   { name: 'SALT STALLS', z: -26, note: 'salt sacks swell and split' },
   { name: 'THE DROWNED CROSSING', z: -52, note: 'three routes fork here' },
-  { name: 'BELL FOUNDRY', z: -78, note: 'small bells ring underwater' },
-  { name: 'MOTH LOFT', z: -104, note: 'her wings brush the rafters' },
-  { name: 'THE LONG ARCADE', z: -130, note: 'every lantern swings at once' },
-  { name: 'NINTH LANTERN ROOM', z: -156, note: 'the dark lantern waits' },
+  { name: 'THE SALT FOUNDRY', z: -78, note: 'her footprints fill with brine' },
+  { name: 'SALTWIFE LOFT', z: -104, note: 'her wings brush the rafters' },
+  { name: 'THE LONG ARCADE', z: -130, note: 'three lanes, one she knows' },
+  { name: 'DRY DOOR ROOM', z: -156, note: 'the dry door waits' },
 ];
 const ROUTES = [
   { id: 'left', name: 'LEFT ARCADE', x: -4.6, speed: 0.92, oilRate: 0.7, cover: 'stalls break her line of sight' },
@@ -21,10 +21,10 @@ const ROUTES = [
 const REFITS = [
   { id: 'wide-wick', name: 'WIDE WICK', cost: 18, effect: 'cone +35% wider, oil burns faster' },
   { id: 'sealed-flask', name: 'SEALED FLASK', cost: 22, effect: '+30 oil, wading splashes less' },
-  { id: 'moth-veil', name: 'MOTH VEIL', cost: 26, effect: 'she needs 2s longer to learn a route' },
-  { id: 'bell-rope', name: 'BELL ROPE', cost: 14, effect: 'ring to freeze her for 4s, once a room' },
+  { id: 'moth-veil', name: 'SALT VEIL', cost: 26, effect: 'she needs 2s longer to learn a route' },
+  { id: 'bell-rope', name: 'BRINE ROPE', cost: 14, effect: 'drag salt to freeze her for 4s, once a room' },
   { id: 'dry-boots', name: 'DRY BOOTS', cost: 16, effect: 'breath drains half as fast running' },
-  { id: 'ninth-match', name: 'NINTH MATCH', cost: 30, effect: 'light the 9th from 3m farther away' },
+  { id: 'ninth-match', name: 'DRY MATCH', cost: 30, effect: 'open the dry door from 3m farther away' },
 ];
 const FORKS = [
   { room: 2, bright: 'BURN BRIGHT — see the exit door, −40 oil, she sees you', dim: 'DIM & HIDE — +dark, she loses your route, water rises' },

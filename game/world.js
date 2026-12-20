@@ -1,5 +1,7 @@
-// THE NINTH LANTERN — world: flooded market arcade, stalls, arches, bells,
-// hanging lanterns, rain, reflective floodwater, fork doors, lantern room.
+// SHE KNOWS YOUR ROUTE — world: flooded market arcade, stalls, arches,
+// rain, reflective floodwater, three readable lanes, fork doors, dry door.
+// The lanes are physical: amber ribbons in the flood show the routes she
+// can learn, and white salt footprints mark the lane she already waits on.
 'use strict';
 function canvasTex(w, h, draw) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -114,9 +116,9 @@ function buildArcade() {
     box(1.1, 9.4, 1.1, MAT.wall, -7.6, 4.7, z);
     box(1.1, 9.4, 1.1, MAT.wall, 7.6, 4.7, z);
     const lintel = box(16.4, 1.5, 1.1, MAT.wall, 0, 9.2, z);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2),
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 1.52),
       new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c') }));
-    sign.position.set(0, 8.05, z + .58); scene.add(sign);
+    sign.position.set(-1.6, 8.35, z + .58); scene.add(sign);
     // Bell on a rope at the arch corner.
     const bellG = new THREE.Group(); bellG.position.set(i % 2 ? 6.4 : -6.4, 8.4, z);
     cyl(.03, .03, 1.4, MAT.woodDark, 0, -.7, 0, bellG, 6);
@@ -171,7 +173,7 @@ function buildArcade() {
   forkBrightDoor = new THREE.Group(); forkBrightDoor.position.set(-3.4, 0, forkZ);
   box(3.7, 6.4, .5, MAT.woodDark, 0, 3.2, 0, forkBrightDoor);
   exitDoorGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.6),
-    new THREE.MeshBasicMaterial({ color: 0xffdf9e }));
+    new THREE.MeshBasicMaterial({ color: 0xc98d4a }));
   exitDoorGlow.position.set(0, 2.95, .28);
   [-.95,0,.95].forEach(mx=>box(.14,5.6,.1,MAT.woodDark,mx,2.95,.34,forkBrightDoor));
   box(2.9,.16,.1,MAT.woodDark,0,4.6,.34,forkBrightDoor); forkBrightDoor.add(exitDoorGlow);
@@ -203,7 +205,7 @@ function buildArcade() {
   ninthLanternMesh.userData.halo.visible = false;
   scene.add(ninthLanternMesh);
   const ninthSign = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 2.4),
-    new THREE.MeshBasicMaterial({ map: signTexture('THE NINTH LANTERN', 'PRESS E · LIGHT IT BEFORE THE BELL', '#ffd98a', '#0a201c') }));
+    new THREE.MeshBasicMaterial({ map: signTexture('THE DRY DOOR', 'PRESS E · BEFORE SHE LEARNS YOU', '#ffd98a', '#0a201c') }));
   ninthSign.position.set(0, 8.3, roomZ - 5.5); scene.add(ninthSign);
   const roomLight = new THREE.PointLight(0xffa63e, 2.4, 34, 1.3);
   roomLight.position.set(0, 5.5, roomZ); scene.add(roomLight);
@@ -217,7 +219,41 @@ function buildArcade() {
   box(.5, 8.2, .6, MAT.woodDark, 3, 4.1, roomZ - 9.4);
   box(6.6, .6, .6, MAT.woodDark, 0, 8.2, roomZ - 9.4);
   reflectionStreak(0, roomZ - 6, 8, 0xffe3ae, .3);
+  buildRouteRibbons();
   buildRain(); buildSplashes();
+}
+function buildRouteRibbons() {
+  // Three lanes she can learn, drawn in the flood itself: left rail,
+  // open centre, right stalls. The centre ribbon burns red-amber and
+  // carries her salt footprints — she already waits on that lane.
+  const lanes = [
+    { x: -4.6, color: 0x2a9d7a, opacity: .20 },
+    { x: 0, color: 0xff5a2a, opacity: .34 },
+    { x: 4.6, color: 0x2a9d7a, opacity: .20 },
+  ];
+  lanes.forEach(lane => {
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 150),
+      new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: lane.opacity, depthWrite: false }));
+    ribbon.rotation.x = -Math.PI / 2;
+    ribbon.position.set(lane.x, .075, -72);
+    scene.add(ribbon);
+    for (let i = 0; i < 22; i++) {
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .18),
+        new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: .5, depthWrite: false }));
+      tick.rotation.x = -Math.PI / 2;
+      tick.position.set(lane.x, .085, 2 - i * 6.8);
+      scene.add(tick);
+    }
+  });
+  // Her salt footprints, alternating down the predicted centre lane.
+  for (let i = 0; i < 16; i++) {
+    const print = new THREE.Mesh(new THREE.CircleGeometry(.34, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .78, depthWrite: false }));
+    print.rotation.x = -Math.PI / 2;
+    print.scale.set(.72, 1.7, 1);
+    print.position.set((i % 2 ? .55 : -.55), .095, -18 - i * 4.6);
+    scene.add(print);
+  }
 }
 function buildRain() {
   const N = 900; rainPos = new Float32Array(N * 6);

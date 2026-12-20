@@ -1,6 +1,6 @@
-// THE NINTH LANTERN — actors: Mara Venn the watchman (lantern frame, wading
-// legs, swinging arm) and the Mothwife (tall, half-seen, moth wings, long
-// arms) who stands where the light cone ends.
+// SHE KNOWS YOUR ROUTE — actors: Mara Venn (wading legs, swinging arm,
+// one carried light) and the Saltwife (impossibly tall, half-seen, salt
+// wings, long arms) who stands where the light cone ends, on your lane.
 'use strict';
 function actorMat(color, rough) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough == null ? .85 : rough });
@@ -49,7 +49,7 @@ function buildMara() {
   const lantern = makeLantern(1.15);
   lantern.position.set(1.28, 2.58, -.66); g.add(lantern);
   // Frame of eight lit lanterns on her back — her cargo and her clock.
-  const frame = new THREE.Group(); frame.position.set(0, 2.15, .52);
+  const frame = new THREE.Group(); frame.position.set(0, 2.0, .52); frame.scale.setScalar(.52);
   box(.1, 1.5, .1, MAT.iron, -.55, 0, 0, frame);
   box(.1, 1.5, .1, MAT.iron, .55, 0, 0, frame);
   box(1.25, .1, .1, MAT.iron, 0, .72, 0, frame);
@@ -100,8 +100,8 @@ function animateMara(mara, t, speed) {
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x2c4252, roughness: .95 });
-  const dressPale = new THREE.MeshStandardMaterial({ color: 0x4a6274, roughness: .9 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x101c26, roughness: .95 });
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0x24384a, roughness: .9 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
   const skirt = cyl(.34, 1.05, 2.9, dress, 0, 1.45, 0, g, 16);
@@ -113,7 +113,7 @@ function buildMothwife() {
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
   // Two small amber eyes — the only part the cone ever catches first.
   [-.11, .11].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.065, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.095, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffb84d }));
     eye.position.set(x, 4.86, -.26); g.add(eye);
   });
@@ -146,7 +146,7 @@ function buildMothwife() {
     g.add(arm); arms.push(arm);
   });
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x7fd8c8, 2.0, 16, 1.5);
+  const rim = new THREE.PointLight(0x9fe8d8, 3.4, 18, 1.3);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));
