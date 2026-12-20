@@ -7,7 +7,7 @@ function actorMat(color, rough) {
 }
 function buildMara() {
   const g = new THREE.Group();
-  const coat = actorMat(0xc24a2a), coatDark = actorMat(0x8a3324);
+  const coat = actorMat(0xd95a32), coatDark = actorMat(0x8a3324);
   const skin = actorMat(0xd9a37e, .65), scarfM = actorMat(0xffc46b, .9);
   const trouser = actorMat(0x22343c), boot = actorMat(0x1a120a);
   // Wading legs (animated swing, boots break the flood surface).
@@ -70,7 +70,7 @@ function buildMara() {
   g.add(spot); g.add(spot.target);
   spot.target.position.set(.4, .4, -16);
   const cone = new THREE.Mesh(new THREE.ConeGeometry(3.3, 13.5, 26, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .10, depthWrite: false, side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ color: 0xffa63e, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   cone.rotation.x = Math.PI / 2 - .08;
   cone.position.set(.72, 1.9, -7.6); g.add(cone);
   // Reflection blob + wading wake under her.
@@ -91,20 +91,25 @@ function animateMara(mara, t, speed) {
   u.lantern.rotation.z = Math.sin(t * 2.3) * .14;
   u.lantern.rotation.x = Math.cos(t * 1.9) * .1;
   u.scarf.rotation.x = .12 + Math.sin(t * 3.1) * .1;
+  // Recoil: the nearer she is, the more Mara leans away from her own light.
+  const recoil = mara.userData.menace || 0;
+  mara.rotation.x = -0.13 * recoil;
+  u.armL.rotation.z = .5 + recoil * .55; // free arm thrown back for balance
   u.frameLanterns.forEach((l, i) => { l.rotation.z = Math.sin(t * 2.6 + i) * .12; });
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
-  u.glow.intensity = 3.6 * flicker * (mara.userData.bright === false ? .45 : 1.25);
+  u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .04 : .17;
+  u.cone.material.opacity = mara.userData.bright === false ? .05 : .30;
+  u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x101c26, roughness: .95 });
-  const dressPale = new THREE.MeshStandardMaterial({ color: 0x24384a, roughness: .9 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x1d3448, roughness: .92 });
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0x36536e, roughness: .88 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
-  const skirt = cyl(.34, 1.05, 2.9, dress, 0, 1.45, 0, g, 16);
+  const skirt = cyl(.34, .82, 2.9, dress, 0, 1.45, 0, g, 16);
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 18, 14), skinPale);
@@ -113,12 +118,15 @@ function buildMothwife() {
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
   // Two small amber eyes — the only part the cone ever catches first.
   [-.11, .11].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.095, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffb84d }));
     eye.position.set(x, 4.86, -.26); g.add(eye);
+    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .28, depthWrite: false }));
+    eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xc8b890, roughness: .6, transparent: true, opacity: .66, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xc8b890, roughness: .6, transparent: true, opacity: .82, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
     const wing = new THREE.Mesh(new THREE.CircleGeometry(1.55, 20, 0, Math.PI * 1.15), wingMat);
@@ -145,8 +153,20 @@ function buildMothwife() {
     arm.rotation.z = side * .17;
     g.add(arm); arms.push(arm);
   });
+  // Wet hem: a dark glossy tide-line where the flood soaks her dress,
+  // salt crust speckling the skirt above it. She wades; she is not dry.
+  const hem = cyl(.8, .9, .85, new THREE.MeshStandardMaterial({ color: 0x060d12, roughness: .18, metalness: .35 }), 0, .42, 0, g, 16);
+  void hem;
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996, r = .55 + (i % 5) * .11;
+    const crust = new THREE.Mesh(new THREE.CircleGeometry(.05 + (i % 3) * .025, 6),
+      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .75, depthWrite: false }));
+    crust.position.set(Math.cos(a) * r, .75 + (i % 7) * .3, Math.sin(a) * r);
+    crust.lookAt(crust.position.x * 2, crust.position.y, crust.position.z * 2);
+    g.add(crust);
+  }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 3.4, 18, 1.3);
+  const rim = new THREE.PointLight(0x9fe8d8, 6.5, 22, 1.2);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));
@@ -158,8 +178,17 @@ function buildMothwife() {
 function animateMothwife(moth, t, menace) {
   const u = moth.userData;
   moth.position.y = Math.sin(t * 1.3) * .09; // she glides, feet never splash
+  // Mid-stride lean toward Mara: she is coming, not posing. The lean and
+  // the reaching arm both deepen with how well she knows the route.
+  moth.rotation.x = .10 + menace * .16 + Math.sin(t * 1.3) * .025;
+  moth.rotation.z = Math.sin(t * .9) * .035;
   u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (.5 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
-  u.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 1.1 + i * 2.4) * .1 - menace * .35; });
+  // Left arm reaches forward into the lantern cone, fingers first;
+  // right arm trails behind her stride.
+  u.arms[0].rotation.x = -.95 - menace * .35 + Math.sin(t * 1.6) * .08;
+  u.arms[0].rotation.z = -.28;
+  u.arms[1].rotation.x = .45 + Math.sin(t * 1.1 + 2.4) * .12;
   u.head.rotation.z = Math.sin(t * .7) * .09;
   u.head.rotation.y = Math.sin(t * .45) * .22;
+  u.head.rotation.x = .18 + menace * .22; // face tipped down at Mara
 }

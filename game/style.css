@@ -8,8 +8,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #top span{display:block;margin-top:7px;font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:2px;color:#bfe9d8;text-shadow:0 1px 7px #000}
 #monster{position:absolute;top:14px;right:20px;z-index:5;text-align:right;pointer-events:none}
 #monster label{display:block;font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:3px;color:#ff9d5c;text-shadow:0 1px 8px #000}
-#monster b{display:block;font-size:92px;line-height:.95;color:#fff3d6;text-shadow:0 0 34px rgba(255,120,30,.75),0 3px 18px #000}
-#monster span{display:block;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:2px;color:#ffd98a;text-shadow:0 1px 7px #000}
+#monster>b{display:block;font-size:92px;line-height:.95;color:#fff3d6;text-shadow:0 0 34px rgba(255,120,30,.75),0 3px 18px #000}
+#monster>span{display:block;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:2px;color:#ffd98a;text-shadow:0 1px 7px #000}
 #vitals{position:absolute;left:20px;bottom:58px;z-index:5;background:rgba(2,10,9,.66);border:1px solid rgba(255,217,138,.4);border-radius:12px;padding:9px 14px 8px}
 .vit{display:flex;align-items:baseline;gap:9px}
 .vit label{font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:3px;color:#ffd98a}
@@ -20,21 +20,38 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 .vit.small i u{background:linear-gradient(90deg,#2a9d7a,#bfe9d8)}
 #lanterns{margin-top:5px;font-size:14px;letter-spacing:2px;color:#ffb84d}
 #lanterns span{font-family:Arial,sans-serif;font-size:11px;font-weight:900;color:#ff9d5c;letter-spacing:1px}
-#fork{position:absolute;left:57%;transform:translateX(-50%);bottom:34px;width:min(600px,56vw);z-index:5}
+#fork{position:absolute;left:58%;transform:translateX(-50%);bottom:36px;width:min(660px,64vw);z-index:5}
 #fork h2{font-size:15px;letter-spacing:1.4px;text-align:center;color:#fff3d6;text-shadow:0 2px 10px #000;margin-bottom:6px}
 #forkRow{display:flex;gap:8px}
 #fork button{flex:1;display:flex;gap:10px;align-items:center;text-align:left;cursor:pointer;font-family:Georgia,serif;color:#fff3d6;background:rgba(4,16,14,.82);border:1px solid rgba(255,217,138,.6);border-radius:11px;padding:8px 12px}
 #fork button:last-child{background:rgba(3,8,16,.86)}
 #fork button:hover{background:rgba(80,44,8,.92)}
 #fork button b{font-size:21px;color:#04100f;background:#ffd98a;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;flex:none}
-#fork button span{font-size:19px;font-weight:900;letter-spacing:1.2px;line-height:1.05}
+#fork button span{font-size:18px;font-weight:900;letter-spacing:1.2px;line-height:1.05}
 #fork button small{display:block;font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:.6px;color:#ffd98a;margin-top:3px}
+#scale{position:absolute;left:0;right:0;bottom:9px;text-align:center;z-index:5;font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:1.6px;color:#ffd98a;text-shadow:0 1px 6px #000}
 #keys{position:absolute;left:0;right:0;bottom:9px;text-align:center;z-index:5;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(207,232,221,.72);text-shadow:0 1px 5px #000}
 #panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;pointer-events:none}
-#panel .card{background:rgba(2,10,9,.84);border:2px solid #ffd98a;border-radius:20px;padding:24px 38px;text-align:center;max-width:640px;box-shadow:0 0 60px rgba(255,170,40,.3)}
-#panel h1{font-size:54px;letter-spacing:3px;color:#ffd98a;text-shadow:0 0 30px rgba(255,170,40,.7)}
+#panel .card{background:rgba(2,10,9,.84);border:2px solid #ffd98a;border-radius:20px;padding:20px 30px;text-align:center;max-width:640px;box-shadow:0 0 60px rgba(255,170,40,.3)}
+#panel h1{font-size:46px;letter-spacing:3px;color:#ffd98a;text-shadow:0 0 30px rgba(255,170,40,.7)}
 #panel p{font-family:Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;line-height:1.65;color:#eafff3;margin-top:10px}
 #panel .stats{display:flex;gap:28px;justify-content:center;margin-top:15px}
 #panel .stats div b{display:block;font-size:36px;color:#fff3d6}
 #panel .stats div label{font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd98a}
 #toast{position:absolute;top:120px;left:50%;transform:translateX(-50%);z-index:6;font-family:Arial,sans-serif;font-size:15px;font-weight:900;letter-spacing:2px;color:#fff3d6;background:rgba(30,6,2,.82);border:1px solid #ff9d5c;border-radius:10px;padding:8px 18px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+
+/* v3: lane-ribbon learned-habits proof under the giant % */
+#lanes{margin-top:8px;margin-left:auto;width:352px;background:rgba(2,10,9,.72);border:1px solid rgba(255,157,92,.55);border-radius:10px;padding:7px 10px 6px;text-align:left}
+.lane{display:flex;align-items:center;gap:8px;font-family:Arial,sans-serif;margin:2px 0}
+.lane i{flex:none;font-style:normal;font-size:12px;font-weight:900;letter-spacing:1px;color:#bfe9d8;width:58px}
+.lane u{flex:none;display:block;height:9px;border-radius:5px;background:#2a9d7a;min-width:8px}
+.lane b{font-size:13px;font-weight:900;color:#fff3d6;letter-spacing:.5px}
+.lane.hot i{color:#ff9d5c}.lane.hot u{background:linear-gradient(90deg,#ff5a2a,#ffb84d)}
+.lane.hot b{color:#ffb84d}
+#habits{margin-top:6px;font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1.2px;color:#ff9d5c;text-shadow:0 1px 7px #000}
+#seals{margin-top:5px;font-size:17px;letter-spacing:2px;color:#ffb84d}
+#seals span{font-family:Arial,sans-serif;font-size:12px;font-weight:900;color:#ff9d5c;letter-spacing:1px}
+#fork button.learned{background:rgba(24,20,18,.88);border-color:rgba(180,160,140,.5);color:#9a8f80}
+#fork button.learned em{font-style:normal;text-decoration:line-through;text-decoration-color:#ff5a2a;text-decoration-thickness:3px}
+#fork button.learned small{color:#ff9d5c;text-decoration:none}
+#fork button.learned b{background:#6a6055;color:#e8ddd0}

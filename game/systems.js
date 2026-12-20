@@ -4,15 +4,27 @@
 // in bright light, then waits on that lane. Vary the lane, or go dark and
 // pay in water and breath, or burn bright and pay in oil and being known.
 'use strict';
+// Twelve drowned rooms, three lanes through every one, nine tides: she
+// keeps everything she learned between tides, so a route that saved Mara
+// on tide one is the ambush waiting on tide nine.
 const ROOMS = [
   { name: 'THE GATE STALLS', z: 0, note: 'canvas awnings, ankle water' },
-  { name: 'SALT STALLS', z: -26, note: 'salt sacks swell and split' },
-  { name: 'THE DROWNED CROSSING', z: -52, note: 'three routes fork here' },
-  { name: 'THE SALT FOUNDRY', z: -78, note: 'her footprints fill with brine' },
-  { name: 'SALTWIFE LOFT', z: -104, note: 'her wings brush the rafters' },
-  { name: 'THE LONG ARCADE', z: -130, note: 'three lanes, one she knows' },
-  { name: 'DRY DOOR ROOM', z: -156, note: 'the dry door waits' },
+  { name: 'SALT STALLS', z: -13, note: 'salt sacks swell and split' },
+  { name: 'THE DROWNED CROSSING', z: -26, note: 'three routes fork here' },
+  { name: 'FIRST DRY SEAL', z: -39, note: 'light the seal, pay the oil' },
+  { name: 'THE SALT FOUNDRY', z: -52, note: 'her footprints fill with brine' },
+  { name: 'BRINE KITCHENS', z: -65, note: 'pots still warm, nobody home' },
+  { name: 'SALTWIFE LOFT', z: -78, note: 'her wings brush the rafters' },
+  { name: 'SECOND DRY SEAL', z: -91, note: 'she knows two seals now' },
+  { name: 'THE LONG ARCADE', z: -104, note: 'three lanes, one she knows' },
+  { name: 'NET LOFT', z: -117, note: 'hanging nets, drowned furniture' },
+  { name: 'THE LAST STALLS', z: -130, note: 'every trick is known here' },
+  { name: 'DRY DOOR ROOM', z: -143, note: 'the third seal, the dry door' },
 ];
+const TIDES = 9;              // campaign length; memory persists across tides
+const MEDAL_KINDS = ['UNSEEN', 'VARIED ROUTE', 'DARK CROSSING'];
+const MEDALS_TOTAL = TIDES * MEDAL_KINDS.length; // 27, three earnable per tide
+const TRICKS = ['bright', 'dim', 'wick', 'run']; // four habits she learns
 const ROUTES = [
   { id: 'left', name: 'LEFT ARCADE', x: -4.6, speed: 0.92, oilRate: 0.7, cover: 'stalls break her line of sight' },
   { id: 'centre', name: 'FLOODED CENTRE', x: 0, speed: 1.0, oilRate: 1.0, cover: 'fast wading, nowhere to hide' },
@@ -25,11 +37,14 @@ const REFITS = [
   { id: 'bell-rope', name: 'BRINE ROPE', cost: 14, effect: 'drag salt to freeze her for 4s, once a room' },
   { id: 'dry-boots', name: 'DRY BOOTS', cost: 16, effect: 'breath drains half as fast running' },
   { id: 'ninth-match', name: 'DRY MATCH', cost: 30, effect: 'open the dry door from 3m farther away' },
+  { id: 'salt-shoes', name: 'SALT SHOES', cost: 20, effect: 'your lane repeats fade twice as fast in the dark' },
+  { id: 'long-wick', name: 'LONG WICK', cost: 15, effect: 'throw wick costs 10 oil instead of 18' },
+  { id: 'thick-glass', name: 'THICK GLASS', cost: 24, effect: 'oil burns 20% slower in every lane' },
 ];
 const FORKS = [
-  { room: 2, bright: 'BURN BRIGHT — see the exit door, −40 oil, she sees you', dim: 'DIM & HIDE — +dark, she loses your route, water rises' },
-  { room: 4, bright: 'BURN BRIGHT — read the bell marks, −25 oil', dim: 'DIM & HIDE — feel the wall, breath −15' },
-  { room: 6, bright: 'BURN BRIGHT — light the 9th now, −40 oil', dim: 'DIM & HIDE — wait out her pass, tide +20s' },
+  { room: 3, bright: 'BURN BRIGHT — see the exit door, −40 oil, she sees you', dim: 'DIM & HIDE — +dark, she loses your route, water rises' },
+  { room: 7, bright: 'BURN BRIGHT — read the bell marks, −25 oil', dim: 'DIM & HIDE — feel the wall, breath −15' },
+  { room: 11, bright: 'BURN BRIGHT — light the 9th now, −40 oil', dim: 'DIM & HIDE — wait out her pass, tide +20s' },
 ];
 function newState() {
   return {
@@ -47,6 +62,10 @@ function newState() {
     mothConfidence: 0,
     refitsOwned: ['sealed-flask'], mode: 'play', forkPending: true,
     waterDepth: 0.42, score: 21860,
+    // Campaign: nine tides, three dry seals a tide, four learned tricks.
+    tide: 1, sealsLit: 0, sealsTotal: 3, medals: [], lanesUsed: [],
+    habits: { bright: 0, dim: 0, wick: 0, run: 0 },
+    lastChoice: 'BURNED BRIGHT DOWN THE CENTRE', bellUsedRoom: -1,
   };
 }
 function routeForX(x) {
@@ -56,7 +75,7 @@ function routeForX(x) {
 }
 function roomForZ(z) {
   let idx = 0;
-  ROOMS.forEach((r, i) => { if (z <= r.z + 13) idx = i; });
+  ROOMS.forEach((r, i) => { if (z <= r.z + 6.5) idx = i; });
   return Math.min(idx, ROOMS.length - 1);
 }
 function routeById(id) {
@@ -151,7 +170,7 @@ function recordBrightRoute(s, route, dt, moving) {
     s.lastBrightRoute = null;
     s.brightRouteStreak = 0;
     const coolSeconds = (s.bright ? 0.12 : 0.5) * dt;
-    const coolRepeats = (s.bright ? 0 : 0.035) * dt;
+    const coolRepeats = (s.bright ? 0 : ((s.refitsOwned || []).includes('salt-shoes') ? 0.07 : 0.035)) * dt;
     ROUTES.forEach(r => {
       s.brightRouteSeconds[r.id] = Math.max(0, s.brightRouteSeconds[r.id] - coolSeconds);
       s.brightRouteRepeats[r.id] = Math.max(0, s.brightRouteRepeats[r.id] - coolRepeats);
@@ -169,9 +188,11 @@ function tickSystems(s, dt, input) {
   s.room = roomForZ(input.z);
   s.tideSeconds = Math.max(0, s.tideSeconds - dt);
   s.waterDepth = 0.42 + (167 - s.tideSeconds) * 0.004;
-  const burn = (s.bright ? 1.55 : 0.42) * route.oilRate;
+  let burn = (s.bright ? 1.55 : 0.42) * route.oilRate;
+  if ((s.refitsOwned || []).includes('thick-glass')) burn *= 0.8;
+  if (!s.lanesUsed.includes(route.id)) s.lanesUsed.push(route.id);
   s.oil = Math.max(0, s.oil - burn * dt);
-  if (input.running && input.moving) s.breath = Math.max(0, s.breath - 7.5 * dt);
+  if (input.running && input.moving) { const boots = (s.refitsOwned || []).includes('dry-boots') ? 0.5 : 1; s.breath = Math.max(0, s.breath - 7.5 * boots * dt); s.habits.run += dt * 0.05; }
   else if (input.moving) s.breath = Math.max(0, s.breath - 1.6 * dt);
   else s.breath = Math.min(100, s.breath + 5.5 * dt);
   // She learns the route you repeat in bright light; darkness unteaches
@@ -196,6 +217,10 @@ function tickSystems(s, dt, input) {
   else if (wrongFooted) mothSpeed -= (s.bright ? 0.45 : 0.3) * intercept.confidence;
   mothSpeed = Math.max(0.08, mothSpeed);
   s.mothDistance = Math.max(0, s.mothDistance - mothSpeed * dt + (input.moving ? 1.9 * dt * route.speed : 0));
+  // BRINE ROPE refit: once a room, dragged salt freezes her at 3m.
+  if ((s.refitsOwned || []).includes('bell-rope') && s.mothDistance < 3 && s.bellUsedRoom !== s.room) {
+    s.bellUsedRoom = s.room; s.mothDistance += 6; s.lastChoice = 'THE BRINE ROPE HELD HER';
+  }
   if (s.oil <= 0) { s.mode = 'death'; s.deathCause = 'THE LAST LANTERN DROWNED IN ITS OWN OIL'; }
   if (s.breath <= 0) { s.mode = 'death'; s.deathCause = 'THE WATER TOOK HER BREATH'; }
   if (s.mothDistance <= 0.6) { s.mode = 'death'; s.deathCause = 'SHE STEPPED OUT OF THE CONE EDGE'; }
@@ -204,7 +229,9 @@ function tickSystems(s, dt, input) {
 }
 function chooseFork(s, which) {
   ensureMothMemory(s);
+  if (which === 3) return throwWick(s);
   if (which === 1) {
+    s.habits.bright += 1; s.lastChoice = 'BURNED BRIGHT DOWN THE ' + s.route.toUpperCase();
     // Burning bright at a fork is a deliberate, readable choice of lane:
     // it counts as another bright repeat of the route Mara is standing on,
     // so repeated bright forks on one rail (or in the open) lock her wait.
@@ -216,6 +243,7 @@ function chooseFork(s, which) {
     s.lastBrightRoute = route.id;
     mothIntercept(s);
   } else {
+    s.habits.dim += 1; s.lastChoice = 'DIMMED AND HID IN THE WATER';
     // Dimming at a fork cools every lane's memory at once; a marginal
     // prediction drops back to the cone edge instead of surviving intact.
     s.bright = false; s.mothLearn = Math.max(0, s.mothLearn - 0.35);
@@ -231,10 +259,79 @@ function chooseFork(s, which) {
   return s;
 }
 function lightNinth(s) {
+  if (s.sealsLit < s.sealsTotal - 1) { s.lastChoice = 'THE DOOR NEEDS ' + s.sealsTotal + ' SEALS'; return s; }
   if (s.lanternsLit < 9 && s.oil >= 10) {
-    s.lanternsLit = 9; s.oil -= 10; s.mode = 'escape'; s.escapes += 1;
+    s.lanternsLit = 9; s.sealsLit = s.sealsTotal; s.oil -= 10; s.mode = 'escape'; s.escapes += 1;
+    awardMedals(s);
     s.score += Math.round(s.tideSeconds * 40 + s.oil * 25 + s.breath * 10);
   }
+  return s;
+}
+// THROW WICK: a burning decoy wick tossed down another lane. The first
+// throw sends her to investigate; the second buys half as much; from the
+// third she has learned it — she ignores the decoy and the throw itself
+// tells her where Mara stands. Every trick in this game decays like this.
+function throwWick(s) {
+  ensureMothMemory(s);
+  const cost = (s.refitsOwned || []).includes('long-wick') ? 10 : 18;
+  if (s.oil < cost) { s.lastChoice = 'NO OIL FOR A WICK'; return s; }
+  s.oil -= cost;
+  const known = s.habits.wick >= 2;
+  s.habits.wick += 1;
+  s.lastChoice = known ? 'THREW A WICK SHE ALREADY KNEW' : 'THREW A WICK DOWN THE OTHER LANE';
+  if (known) {
+    s.mothLearn = Math.min(1, s.mothLearn + 0.14);
+    s.mothDistance = Math.max(0.8, s.mothDistance - 2);
+  } else {
+    const gain = s.habits.wick === 1 ? 7 : 3.5;
+    s.mothDistance += gain;
+    s.mothLearn = Math.max(0, s.mothLearn - 0.12);
+  }
+  s.forkPending = false;
+  return s;
+}
+function wickKnown(s) { return (s.habits.wick || 0) >= 2; }
+// Dry seals: two seal lanterns mid-arcade and the ninth at the door.
+// All three lit (10 oil each) or the dry door stays shut.
+function lightSeal(s) {
+  if (s.sealsLit < s.sealsTotal && s.oil >= 10) {
+    s.oil -= 10; s.sealsLit += 1;
+    s.lastChoice = 'LIT DRY SEAL ' + s.sealsLit + ' OF ' + s.sealsTotal;
+    return true;
+  }
+  return false;
+}
+// Refits are bought with oil at the stall benches (B) — nine of them,
+// each wired into the tick above, none of them decoration.
+function buyRefit(s, id) {
+  const r = REFITS.find(x => x.id === id);
+  if (!r || s.refitsOwned.includes(id) || s.oil < r.cost) return false;
+  s.oil -= r.cost; s.refitsOwned.push(id);
+  s.lastChoice = 'REFIT: ' + r.name + ' −' + r.cost + ' OIL';
+  return true;
+}
+function nextRefits(s) { return REFITS.filter(r => !s.refitsOwned.includes(r.id)).slice(0, 3); }
+// Medals: three per tide, twenty-seven across the campaign.
+function awardMedals(s) {
+  const won = [];
+  const earn = kind => {
+    const id = 'T' + s.tide + ' ' + kind;
+    if (!s.medals.includes(id)) { s.medals.push(id); won.push(kind); }
+  };
+  if (s.mothLearn < 0.3) earn('UNSEEN');
+  if (s.lanesUsed.length >= 3) earn('VARIED ROUTE');
+  if (s.habits.dim >= 1 && s.habits.bright === 0) earn('DARK CROSSING');
+  return won;
+}
+// Escape advances the tide — and she remembers. Lane memory, trick
+// habits, refits and medals all carry; only oil, breath and seals reset,
+// and each tide runs shorter than the last.
+function advanceTide(s) {
+  if (s.tide >= TIDES) { s.mode = 'escape'; return s; }
+  s.tide += 1; s.mode = 'play'; s.sealsLit = 0; s.lanesUsed = [];
+  s.oil = Math.min(100, s.oil + 45); s.breath = 100;
+  s.tideSeconds = Math.max(80, 190 - s.tide * 12);
+  s.mothDistance = 16; s.bellUsedRoom = -1;
   return s;
 }
 function fmtClock(sec) {

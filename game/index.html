@@ -1,24 +1,31 @@
 <!doctype html><html><head><meta charset="utf-8">
-<title>SHE KNOWS YOUR ROUTE — the Saltwife learns every bright lane you repeat</title>
+<title>SHE KNOWS YOUR ROUTE — the Saltwife learns every lane and trick you repeat</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="app"><canvas id="c"></canvas>
 <div id="vignette"></div>
 <!-- Block 1: title + objective, small, top-left -->
-<div id="top"><b>SHE KNOWS<br>YOUR ROUTE</b><span>MARA VENN · 7 ROOMS · 3 LANES · 6 REFITS · DRY DOOR</span></div>
-<!-- Block 2: giant named-monster state, top-right -->
-<div id="monster"><label>SALTWIFE KNOWS</label><b id="knowPct">73%</b><span id="knowSub">SHE WAITS ON YOUR LANE</span></div>
-<!-- Block 3: compact vitals, bottom-left -->
+<div id="top"><b>SHE KNOWS<br>YOUR ROUTE</b><span>MARA VENN · 12 ROOMS · 3 LANES · 9 TIDES · DRY DOOR</span></div>
+<!-- Block 2: giant named-monster state + learned-habits proof, top-right -->
+<div id="monster"><label>SALTWIFE KNOWS</label><b id="knowPct">89%</b><span id="knowSub">SHE WAITS IN THE OPEN CENTRE · 3 REPEATS</span>
+<div id="lanes">
+<div class="lane" id="lane-left"><i>LEFT</i><u></u><b>×1</b></div>
+<div class="lane hot" id="lane-centre"><i>CENTRE</i><u></u><b>×3 ▲ WAITS HERE</b></div>
+<div class="lane" id="lane-right"><i>RIGHT</i><u></u><b>×0</b></div>
+</div>
+<div id="habits">BRIGHT ×3 LEARNED · WICK ×2 LEARNED · DIM ×1</div></div>
+<!-- Block 3: compact vitals + dry-door pips, bottom-left -->
 <div id="vitals"><div class="vit"><label>OIL</label><b id="oil">62</b><i id="oilBar"><u style="width:62%"></u></i></div>
 <div class="vit small"><label>BREATH</label><b id="breath">71</b><i id="breathBar"><u style="width:71%"></u></i></div>
-<div id="lanterns">●●●●●●●●<span> ○ DRY DOOR DARK</span></div></div>
-<!-- Block 4: slim priced fork, bottom centre — one line, no panel -->
+<div id="seals">●●○<span> DRY DOOR 2 OF 3 · TIDE 3/9 · 2:47</span></div></div>
+<!-- Block 4: three priced choices, one already learned, bottom centre -->
 <div id="fork"><h2 id="forkTitle">WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE</h2>
 <div id="forkRow">
 <button id="opt1"><b>1</b><span>BURN BRIGHT<small>SEE THE DOOR · −40 OIL · SHE SEES YOU</small></span></button>
 <button id="opt2"><b>2</b><span>DIM &amp; HIDE<small>SHE LOSES YOU · WATER RISES · BREATH −15</small></span></button>
+<button id="opt3" class="learned"><b>3</b><span><em>THROW WICK</em><small>−18 OIL — SHE LEARNED IT</small></span></button>
 </div></div>
-<!-- Block 5: keys, tiny -->
-<div id="keys">WASD WADE · MOUSE LOOK · SHIFT RUN · F BURN/DIM · E DRY DOOR · 1/2 CHOOSE · R RESTART</div>
+<!-- Block 5: true scale footer -->
+<div id="scale">12 ROOMS × 3 LANES × 9 TIDES = 324 ROUTE-TIDES · 9 REFITS · 27 MEDALS · 4 TRICKS SHE LEARNS</div>
 <div id="panel"></div>
 <div id="toast"></div>
 </div>

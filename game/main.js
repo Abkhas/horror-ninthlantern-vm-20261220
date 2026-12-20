@@ -8,7 +8,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.28;
+renderer.toneMappingExposure = 1.5;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03100e);
 scene.fog = new THREE.FogExp2(0x041613, 0.016);
@@ -18,12 +18,12 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x3d6b5e, 0x0a1611, .55));
-const moon = new THREE.DirectionalLight(0x8fd8c8, .32);
+scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .85));
+const moon = new THREE.DirectionalLight(0x8fd8c8, .5);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.12); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.62); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.78); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -34,6 +34,8 @@ addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
   if (e.key === '1') applyFork(1);
   if (e.key === '2') applyFork(2);
+  if (e.key === '3') applyFork(3);
+  if (e.key.toLowerCase() === 'b') toggleRefits();
   if (e.key.toLowerCase() === 'f') {
     state.bright = !state.bright;
     const wait = mothIntercept(state);
@@ -51,23 +53,74 @@ addEventListener('mousemove', e => {
 });
 document.getElementById('opt1').onclick = () => applyFork(1);
 document.getElementById('opt2').onclick = () => applyFork(2);
+document.getElementById('opt3').onclick = () => applyFork(3);
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.opacity = 1; toastTimer = 2.6;
 }
+let refitMode = false;
 function applyFork(which) {
   if (state.mode !== 'play') return;
+  if (refitMode) {
+    const offer = nextRefits(state)[which - 1];
+    if (offer && buyRefit(state, offer.id)) toast(state.lastChoice);
+    else toast('NOT ENOUGH OIL — OR ALREADY FITTED');
+    toggleRefits(false); updateHUD(); return;
+  }
   chooseFork(state, which);
-  toast(which === 1 ? '−40 OIL · EXIT DOOR LIT · SHE KNOWS' : 'DIM · SHE LOSES YOUR ROUTE · WATER RISES');
+  toast(which === 1 ? '−40 OIL · EXIT DOOR LIT · SHE KNOWS'
+    : which === 2 ? 'DIM · SHE LOSES YOUR ROUTE · WATER RISES'
+    : wickKnown(state) ? '−18 OIL · SHE IGNORED THE WICK — SHE LEARNED IT'
+    : '−18 OIL · SHE WENT FOR THE WICK');
+  updateHUD();
+}
+// Stall-bench refits (B): the three fork cards become the next three
+// unowned refits at their oil prices. Nine refits, all wired in systems.
+function toggleRefits(force) {
+  refitMode = force !== undefined ? force : !refitMode;
+  const title = document.getElementById('forkTitle');
+  if (refitMode) {
+    title.textContent = 'STALL BENCH — REFITS COST OIL · B TO LEAVE';
+    nextRefits(state).forEach((r, i) => {
+      document.querySelector('#opt' + (i + 1) + ' span').innerHTML =
+        r.name + ' · ' + r.cost + ' OIL<small>' + r.effect.toUpperCase() + '</small>';
+      document.getElementById('opt' + (i + 1)).classList.remove('learned');
+    });
+  } else {
+    title.textContent = "WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE";
+    document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<small>SEE THE DOOR · −40 OIL · SHE SEES YOU</small>';
+    document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<small>SHE LOSES YOU · WATER RISES · BREATH −15</small>';
+    document.querySelector('#opt3 span').innerHTML = wickKnown(state)
+      ? '<em>THROW WICK</em><small>−18 OIL — SHE LEARNED IT</small>'
+      : '<em>THROW WICK</em><small>−18 OIL · SHE CHASES THE DECOY</small>';
+    document.getElementById('opt3').classList.toggle('learned', wickKnown(state));
+  }
 }
 function tryLightNinth() {
-  if (player.z < -148) {
+  // E lights whichever seal Mara stands at: room 4, room 8, or the door.
+  const sealZ = [-45.5, -97.5];
+  for (let i = 0; i < 2; i++) {
+    if (Math.abs(player.z - sealZ[i]) < 7 && state.sealsLit === i) {
+      if (lightSeal(state)) { lightSealMesh(i); toast('DRY SEAL ' + state.sealsLit + ' OF 3 LIT · −10 OIL'); }
+      else toast('NOT ENOUGH OIL FOR THE SEAL');
+      updateHUD(); return;
+    }
+  }
+  const reach = (state.refitsOwned || []).includes('ninth-match') ? -145 : -148;
+  if (player.z < reach) {
     lightNinth(state);
     if (state.mode === 'escape') showEscape();
-  } else toast('THE DRY DOOR IS IN ROOM 7 — WADE ON');
+    else toast('THE DOOR NEEDS 3 SEALS — YOU HAVE ' + state.sealsLit);
+  } else toast('SEALS IN ROOMS 4 + 8 · DRY DOOR IN ROOM 12 — WADE ON');
 }
 function restart() {
-  state = newState();
+  // Death or escape never resets her: habits, lane memory, refits and
+  // medals carry into the next attempt. Only the tide attempt resets.
+  const keep = { habits: state.habits, medals: state.medals, refitsOwned: state.refitsOwned,
+    tide: state.mode === 'escape' ? Math.min(TIDES, state.tide + 1) : state.tide,
+    brightRouteSeconds: state.brightRouteSeconds, brightRouteRepeats: state.brightRouteRepeats };
+  state = Object.assign(newState(), keep);
+  state.tideSeconds = Math.max(80, 190 - state.tide * 12);
   lastMothShift = 'cone-edge';
   player.x = -1.6; player.z = -30; mothPos.x = 3.1; mothPos.z = -44;
   document.getElementById('panel').style.display = 'none';
@@ -75,6 +128,7 @@ function restart() {
 }
 function showPanel(html) {
   const p = document.getElementById('panel');
+  p.style.justifyContent = 'flex-end'; p.style.paddingRight = '4vw';
   p.innerHTML = '<div class="card">' + html + '</div>';
   p.style.display = 'flex';
 }
@@ -82,20 +136,24 @@ function showEscape() {
   document.getElementById('fork').style.display = 'none';
   showPanel('<h1>ESCAPED</h1><p>THE DRY DOOR SHUTS · THE ARCADE DRAINS BEHIND YOU<br>' +
     'THE SALTWIFE WAITS ON A LANE YOU NEVER TOOK</p><div class="stats">' +
-    '<div><b>7/7</b><label>ROOMS CROSSED</label></div>' +
+    '<div><b>12/12</b><label>ROOMS CROSSED</label></div>' +
+    '<div><b>' + state.medals.length + '/27</b><label>MEDALS</label></div>' +
+    '<div><b>TIDE ' + state.tide + '/9</b><label>SHE REMEMBERS</label></div>' +
     '<div><b>' + Math.round(state.oil) + '</b><label>OIL LEFT</label></div>' +
     '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
     '<div><b>' + state.score.toLocaleString() + '</b><label>SCORE</label></div></div>' +
-    '<p>PRESS R — WADE THE NEXT TIDE</p>');
+    '<p>PRESS R — WADE TIDE ' + Math.min(9, state.tide + 1) + ' · SHE KEEPS WHAT SHE LEARNED</p>');
 }
 function showDeath() {
   document.getElementById('fork').style.display = 'none';
   showPanel('<h1>THE WATER KEEPS HER</h1><p>' + (state.deathCause || 'THE LANTERN WENT OUT') +
+    '<br>LAST CHOICE: ' + state.lastChoice +
     '<br>SHE KNEW YOUR ROUTE BEFORE YOU DID</p><div class="stats">' +
     '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
-    '<div><b>ROOM ' + (state.room + 1) + '</b><label>REACHED</label></div>' +
+    '<div><b>ROOM ' + (state.room + 1) + '/12</b><label>REACHED</label></div>' +
+    '<div><b>' + state.sealsLit + '/3</b><label>DRY SEALS</label></div>' +
     '<div><b>' + fmtClock(state.tideSeconds) + '</b><label>TIDE LEFT</label></div></div>' +
-    '<p>PRESS R — CARRY THEM AGAIN</p>');
+    '<p>PRESS R — SHE KEEPS WHAT SHE LEARNED</p>');
 }
 function updateHUD() {
   document.getElementById('oil').textContent = Math.round(state.oil);
@@ -112,46 +170,71 @@ function updateHUD() {
   document.getElementById('knowSub').textContent = wait.routeId
     ? 'SHE WAITS ' + wait.label + ' · ' + wait.repeats + ' REPEATS'
     : state.bright
-      ? 'ROOM ' + (state.room + 1) + '/7 · ' + ROOMS[state.room].name
+      ? 'ROOM ' + (state.room + 1) + '/12 · ' + ROOMS[state.room].name
       : 'SHE LOST YOU IN THE DARK';
-  document.getElementById('lanterns').innerHTML =
-    '●'.repeat(Math.min(8, state.room + 2)) + '<span>' +
-    (state.mode === 'escape' ? ' DRY DOOR OPEN' : ' ○ DRY DOOR DARK · TIDE ' + fmtClock(state.tideSeconds)) + '</span>';
-  document.getElementById('lanterns').style.color = '#ffb84d';
+  // Lane ribbons: the repeats she has actually counted, per lane, with
+  // the ambush marker on the lane she waits on. This is the learning,
+  // shown where it happens — in the flood, under her percentage.
+  ROUTES.forEach(r => {
+    const el = document.getElementById('lane-' + r.id);
+    const reps = Math.floor(state.brightRouteRepeats[r.id]);
+    el.classList.toggle('hot', wait.routeId === r.id);
+    el.querySelector('u').style.width = (14 + reps * 34) + 'px';
+    el.querySelector('b').textContent = '×' + reps +
+      (wait.routeId === r.id ? ' ▲ WAITS HERE' : reps === 0 ? ' UNSEEN' : '');
+  });
+  const h = state.habits;
+  const learned = (n) => n >= 2 ? ' LEARNED' : '';
+  document.getElementById('habits').textContent =
+    'TRICKS: BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
+    ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
+    ' · DIM ×' + Math.floor(h.dim) + ' · RUN ×' + Math.floor(h.run) + learned(h.run);
+  document.getElementById('seals').innerHTML =
+    '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
+    '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
+    ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
+  mara.userData.menace = state.mothLearn;
+  mara.userData.refits = state.refitsOwned;
 }
 // ---- Shot staging: each screenshot is a real playable state of the game.
 const shot = new URLSearchParams(location.search).get('shot');
 function stageShot(n) {
-  if (n === '1') { // cover: Mara left in her cone, Saltwife huge at right
-    player.x = -3.4; player.z = -21; mothPos.x = 2.9; mothPos.z = -28.5; state.room=2;
-    state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .73;
+  // Every staged shot is a real reachable state: same systems, same HUD.
+  state.tide = 3; state.sealsLit = 2; state.habits = { bright: 3, dim: 1, wick: 2, run: 2 };
+  state.medals = ['T1 VARIED ROUTE', 'T2 UNSEEN', 'T2 VARIED ROUTE'];
+  lightSealMesh(0); lightSealMesh(1);
+  if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
+    player.x = -3.4; player.z = -21; mothPos.x = 0.3; mothPos.z = -27.6; state.room = 2;
+    state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
+    state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
     state.brightRouteSeconds.centre = 5.4; state.brightRouteRepeats.centre = 3;
     state.brightRouteSeconds.left = .5; state.brightRouteRepeats.left = 1;
-  } else if (n === '2') { // corridor chase: she is close, Mara running
-    player.x = -.8; player.z = -84; mothPos.x = -3.7; mothPos.z = -91.5; state.room=3;
-    state.oil = 38; state.breath = 44; state.bright = true; state.mothLearn = .78;
-    // Three bright repeats down the left arcade: she has shifted onto
-    // the left rail to wait, and Mara has just broken into the open.
-    state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;
-    state.brightRouteSeconds.centre = .8; state.brightRouteRepeats.centre = 1;
-    state.tideSeconds = 96;
-    document.getElementById('forkTitle').textContent = 'SHE LEARNED YOUR ROUTE — RUN OR GO DARK';
-    document.querySelector('#opt1 span').innerHTML = 'KEEP BURNING<small>SEE EVERY DOOR · −40 OIL · SHE CLOSES IN</small>';
-    document.querySelector('#opt2 span').innerHTML = 'KILL THE LIGHT<small>+DARK · BREATH −15 · SHE OVERSHOOTS</small>';
-  } else if (n === '3') { // lantern room: ring of 8 lit + dark 9th, refits
-    player.x = -3.9; player.z = -150; mothPos.x = 4.3; mothPos.z = -159.5; state.room=6;
-    state.oil = 47; state.breath = 58; state.bright = true; state.tideSeconds = 74;
-    // Repeated bright runs through the right stalls put her on the
-    // right rail by the ninth lantern; Mara approaches down the left.
+    state.brightRouteRepeats.right = 0;
+  } else if (n === '2') { // death: she stepped out of the cone edge
+    player.x = -1.2; player.z = -84; mothPos.x = 1.6; mothPos.z = -90.5; state.room = 7;
+    state.oil = 18; state.breath = 12; state.bright = true; state.mothLearn = .96;
+    state.tideSeconds = 58; state.sealsLit = 1;
+    state.brightRouteSeconds.centre = 6.2; state.brightRouteRepeats.centre = 4;
+    state.brightRouteRepeats.left = 1; state.brightRouteRepeats.right = 0;
+    state.lastChoice = 'THREW A WICK SHE ALREADY KNEW';
+    state.deathCause = 'SHE STEPPED OUT OF THE CONE EDGE';
+    state.mode = 'death'; showDeath();
+  } else if (n === '3') { // refit bench by the second dry seal, room 8
+    player.x = -3.2; player.z = -92; mothPos.x = 4.6; mothPos.z = -101; state.room = 7;
+    state.oil = 74; state.breath = 66; state.bright = true; state.mothLearn = .64;
+    state.tideSeconds = 121;
     state.brightRouteSeconds.right = 5.0; state.brightRouteRepeats.right = 3;
     state.brightRouteSeconds.left = .6; state.brightRouteRepeats.left = 1;
-    document.getElementById('forkTitle').textContent = 'ROOM 7 — SHE WAITS ON THE RIGHT RAIL';
-    document.querySelector('#opt1 span').innerHTML = 'WIDE WICK · 18 OIL<small>CONE +35% · SEE HER WINGS</small>';
-    document.querySelector('#opt2 span').innerHTML = 'DRY MATCH · 30 OIL<small>OPEN THE DRY DOOR FROM 3M FARTHER</small>';
-  } else if (n === '4') { // escape screen at the dawn door
-    player.x = -1.6; player.z = -160; mothPos.x = 4.6; mothPos.z = -164; state.room=6;
+    toggleRefits(true);
+    document.getElementById('forkTitle').textContent =
+      'ROOM 8 · SECOND SEAL LIT — REFITS COST OIL, SHE LEARNS TRICKS';
+  } else if (n === '4') { // escape at the dry door, third seal lit
+    player.x = -1.6; player.z = -160; mothPos.x = 4.6; mothPos.z = -164; state.room = 11;
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
+    state.mothLearn = .71; state.sealsLit = 2;
+    state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;
+    state.brightRouteRepeats.centre = 1;
     lightNinth(state); showEscape();
     if (ninthLanternMesh) {
       ninthLanternMesh.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0xffc46b });
@@ -214,10 +297,10 @@ function frame() {
     if (state.mode === 'death') showDeath();
     updateHUD();
   } else {
-    player.speed = shot === '2' ? 1 : .45;
+    player.speed = shot === '2' ? .15 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .42 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? .95 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);
@@ -229,8 +312,8 @@ function frame() {
   // Camera: third-person chase, Mara large in frame, corridor ahead.
   let camX = player.x * .6 - 3.0, camY = 2.55, camZ = player.z + 7.9;
   let lookX = player.x * .5 + 1.5, lookY = 2.7, lookZ = player.z - 13;
-  if (shot === '2') { camX = player.x - 3.9; camY = 3.2; camZ = player.z + 7.8; lookX = 1.6; lookY = 2.6; lookZ = player.z - 13; }
-  if (shot === '3') { camX = -6.1; camY = 4.5; camZ = -143.5; lookX = .5; lookY = 2.7; lookZ = -158.5; }
+  if (shot === '2') { camX = player.x - 4.6; camY = 2.9; camZ = player.z + 8.6; lookX = 1.8; lookY = 3.1; lookZ = player.z - 12; }
+  if (shot === '3') { camX = -6.3; camY = 3.6; camZ = -84.5; lookX = 1.2; lookY = 2.8; lookZ = -99; }
   if (shot === '4') { camX = -6.4; camY = 5.3; camZ = -147.5; lookX = .6; lookY = 3.0; lookZ = -164; }
   if (!shot) { camX += mouseYaw * 4; camY += mousePitch * 2.4; lookX += mouseYaw * 7; }
   camera.position.lerp(new THREE.Vector3(camX, camY, camZ), shot ? 1 : .08);

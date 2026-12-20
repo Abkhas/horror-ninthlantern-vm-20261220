@@ -112,13 +112,13 @@ function buildArcade() {
   const ceil = box(18.4, .6, 190, MAT.wallDark, 0, 10.6, -78); ceil.castShadow = false;
   // Arches every room, with room signs and a hanging bell.
   ROOMS.forEach((room, i) => {
-    const z = room.z - 13;
+    const z = room.z - 6.5;
     box(1.1, 9.4, 1.1, MAT.wall, -7.6, 4.7, z);
     box(1.1, 9.4, 1.1, MAT.wall, 7.6, 4.7, z);
     const lintel = box(16.4, 1.5, 1.1, MAT.wall, 0, 9.2, z);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 1.52),
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.15),
       new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c') }));
-    sign.position.set(-1.6, 8.35, z + .58); scene.add(sign);
+    sign.position.set(-4.4, 8.5, z + .58); scene.add(sign);
     // Bell on a rope at the arch corner.
     const bellG = new THREE.Group(); bellG.position.set(i % 2 ? 6.4 : -6.4, 8.4, z);
     cyl(.03, .03, 1.4, MAT.woodDark, 0, -.7, 0, bellG, 6);
@@ -173,7 +173,7 @@ function buildArcade() {
   forkBrightDoor = new THREE.Group(); forkBrightDoor.position.set(-3.4, 0, forkZ);
   box(3.7, 6.4, .5, MAT.woodDark, 0, 3.2, 0, forkBrightDoor);
   exitDoorGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.6),
-    new THREE.MeshBasicMaterial({ color: 0xc98d4a }));
+    new THREE.MeshBasicMaterial({ color: 0x9a6a34 }));
   exitDoorGlow.position.set(0, 2.95, .28);
   [-.95,0,.95].forEach(mx=>box(.14,5.6,.1,MAT.woodDark,mx,2.95,.34,forkBrightDoor));
   box(2.9,.16,.1,MAT.woodDark,0,4.6,.34,forkBrightDoor); forkBrightDoor.add(exitDoorGlow);
@@ -220,6 +220,7 @@ function buildArcade() {
   box(6.6, .6, .6, MAT.woodDark, 0, 8.2, roomZ - 9.4);
   reflectionStreak(0, roomZ - 6, 8, 0xffe3ae, .3);
   buildRouteRibbons();
+  buildSeals(); buildForeground();
   buildRain(); buildSplashes();
 }
 function buildRouteRibbons() {
@@ -299,4 +300,66 @@ function animateWorld(t, dt, focusZ) {
     rainLines.geometry.attributes.position.needsUpdate = true;
   }
   if (exitDoorGlow) exitDoorGlow.material.color.setHSL(.11, .85, .78 + Math.sin(t * 2.2) * .05);
+}
+
+// Two dry-seal lanterns mid-arcade (rooms 4 and 8); the ninth lantern at
+// the dry door is the third seal. Unlit seals are cold glass on a stand
+// with a priced sign, so the 2-of-3 pips on the HUD are places, not text.
+const sealMeshes = [];
+function buildSeals() {
+  [{ z: -45.5, n: 1 }, { z: -97.5, n: 2 }].forEach(seal => {
+    cyl(.16, .22, 2.9, MAT.brass, 5.6, 1.45, seal.z, scene, 10);
+    const lan = makeLantern(2.0);
+    lan.position.set(5.6, 3.6, seal.z);
+    lan.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0x24333a, transparent: true, opacity: .85 });
+    lan.userData.halo.visible = false;
+    scene.add(lan); sealMeshes.push(lan);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44),
+      new THREE.MeshBasicMaterial({ map: signTexture('DRY SEAL ' + seal.n + ' OF 3', 'PRESS E · −10 OIL · SHE WATCHES', '#ffd98a', '#0a201c') }));
+    sign.position.set(5.6, 6.1, seal.z + .4); scene.add(sign);
+    reflectionStreak(5.6, seal.z + 2.6, 5, 0x9fd8cc, .16);
+  });
+}
+function lightSealMesh(i) {
+  const lan = sealMeshes[i];
+  if (!lan) return;
+  lan.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0xffc46b });
+  lan.userData.halo.visible = true;
+}
+// Lived-in foreground: the market was abandoned mid-evening — crates,
+// hanging nets, an overturned table, jars and a drowned chair crowd the
+// bottom corners of the frame instead of empty street.
+function buildForeground() {
+  const spots = [
+    { x: -6.2, z: -13 }, { x: 6.4, z: -16 }, { x: -6.5, z: -34 },
+    { x: 6.2, z: -58 }, { x: -6.3, z: -82 }, { x: 6.5, z: -112 },
+  ];
+  spots.forEach((sp, i) => {
+    const g = new THREE.Group(); g.position.set(sp.x, 0, sp.z);
+    g.rotation.y = (i % 3 - 1) * .35;
+    box(1.15, 1.15, 1.15, MAT.crate, 0, .55, 0, g);
+    box(.9, .9, .9, MAT.crate, .25, 1.55, -.15, g);
+    const sack = new THREE.Mesh(new THREE.SphereGeometry(.62, 10, 8), MAT.sack);
+    sack.scale.y = .75; sack.position.set(-.95, .42, .5); sack.castShadow = true; g.add(sack);
+    cyl(.34, .46, 1.1, MAT.jar, 1.0, .55, .55, g, 10);
+    cyl(.26, .36, .85, MAT.jar, 1.45, .42, -.2, g, 10);
+    // Overturned table, legs in the air.
+    const table = new THREE.Group(); table.position.set(-.4, .1, -1.7); table.rotation.z = Math.PI;
+    box(1.9, .12, 1.1, MAT.wood, 0, .75, 0, table);
+    [[-.8, -.42], [.8, -.42], [-.8, .42], [.8, .42]].forEach(l =>
+      cyl(.05, .05, .75, MAT.woodDark, l[0], .38, l[1], table, 6));
+    g.add(table);
+    // Hanging fishing net between two posts, sagging into the flood.
+    cyl(.05, .05, 3.4, MAT.woodDark, -1.3, 1.7, 1.5, g, 6);
+    cyl(.05, .05, 3.4, MAT.woodDark, 1.3, 1.7, 1.5, g, 6);
+    const net = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x9fd8cc, wireframe: true, transparent: true, opacity: .34, side: THREE.DoubleSide }));
+    const pos = net.geometry.attributes.position;
+    for (let v = 0; v < pos.count; v++) {
+      const x = pos.getX(v);
+      pos.setY(v, pos.getY(v) - (1 - Math.pow(x / 1.3, 2)) * .38);
+    }
+    net.position.set(0, 1.95, 1.5); g.add(net);
+    scene.add(g);
+  });
 }
