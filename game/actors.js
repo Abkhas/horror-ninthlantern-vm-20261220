@@ -99,44 +99,54 @@ function animateMara(mara, t, speed) {
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .05 : .30;
+  u.cone.material.opacity = mara.userData.bright === false ? .05 : .38;
   u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x1d3448, roughness: .92 });
-  const dressPale = new THREE.MeshStandardMaterial({ color: 0x36536e, roughness: .88 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x3a5f7d, roughness: .88 });
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0x5b7d99, roughness: .82 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
   const skirt = cyl(.34, .82, 2.9, dress, 0, 1.45, 0, g, 16);
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
+  // Salt-white apron panel down her front: she was a stallwife once,
+  // and the lantern catches the apron before it catches her face.
+  const apron = box(.8, 2.9, .07, new THREE.MeshBasicMaterial({ color: 0xcfc4a4 }), 0, 2.05, -.62, g);
+  apron.rotation.x = .10;
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(.3, .11, 8, 18),
+    new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
+  collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 18, 14), skinPale);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.34, 18, 14),
+    new THREE.MeshBasicMaterial({ color: 0xd8e4d2 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
   // Two small amber eyes — the only part the cone ever catches first.
   [-.11, .11].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffb84d }));
-    eye.position.set(x, 4.86, -.26); g.add(eye);
+    eye.position.set(x, 4.86, -.30); g.add(eye);
     const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .28, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
+  const mouth = box(.16, .035, .03, new THREE.MeshBasicMaterial({ color: 0x14090a }), 0, 4.52, -.27, g);
+  void mouth;
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xc8b890, roughness: .6, transparent: true, opacity: .82, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
-    const wing = new THREE.Mesh(new THREE.CircleGeometry(1.55, 20, 0, Math.PI * 1.15), wingMat);
+    const wing = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20, 0, Math.PI * 1.15), wingMat);
     wing.scale.set(1, 1.75, 1);
-    wing.position.set(side * 1.05, 3.3, .35);
+    wing.position.set(side * 1.18, 3.25, .48);
     wing.rotation.set(.15, side * .5, side * 2.25);
     g.add(wing); wings.push(wing);
     const spotMark = new THREE.Mesh(new THREE.CircleGeometry(.3, 14),
       new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
-    spotMark.position.set(side * 1.5, 3.9, .75); spotMark.rotation.y = side * .85;
+    spotMark.position.set(side * 1.55, 3.8, .8); spotMark.rotation.y = side * .85;
     g.add(spotMark);
   });
   // Long arms hanging past her knees, fingers like twigs.
@@ -185,7 +195,7 @@ function animateMothwife(moth, t, menace) {
   u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (.5 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
   // Left arm reaches forward into the lantern cone, fingers first;
   // right arm trails behind her stride.
-  u.arms[0].rotation.x = -.95 - menace * .35 + Math.sin(t * 1.6) * .08;
+  u.arms[0].rotation.x = -1.25 - menace * .4 + Math.sin(t * 1.6) * .08;
   u.arms[0].rotation.z = -.28;
   u.arms[1].rotation.x = .45 + Math.sin(t * 1.1 + 2.4) * .12;
   u.head.rotation.z = Math.sin(t * .7) * .09;

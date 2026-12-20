@@ -23,8 +23,29 @@ const ROOMS = [
 ];
 const TIDES = 9;              // campaign length; memory persists across tides
 const MEDAL_KINDS = ['UNSEEN', 'VARIED ROUTE', 'DARK CROSSING'];
-const MEDALS_TOTAL = TIDES * MEDAL_KINDS.length; // 27, three earnable per tide
-const TRICKS = ['bright', 'dim', 'wick', 'run']; // four habits she learns
+// Medals are per room, per tide, per kind: crossing room 7 unseen on
+// tide 3 is a different medal from crossing it dark on tide 4.
+const MEDALS_TOTAL = ROOMS.length * TIDES * MEDAL_KINDS.length; // 324
+const TRICKS = ['bright', 'dim', 'wick', 'run']; // four tricks she learns
+// She does not learn "the centre lane". She learns the centre lane of
+// EACH room separately: 12 rooms x 3 lanes = 36 route habits, plus the
+// 4 tricks above = 40 habits she keeps between tides and deaths.
+const ROUTE_HABITS = ROOMS.length * 3; // 36 = 12 rooms x 3 lanes (ROUTES below)
+const HABITS_TOTAL = ROUTE_HABITS + TRICKS.length; // 40
+// Each tide she comes back changed: one named form per tide, each wired
+// into the tick (learn rate, forgetting, speed, ambush reach).
+const TIDE_FORMS = [
+  { tide: 1, name: 'CONE-EDGE WIFE', learn: 1.0, forget: 1.0, speed: 0.0 },
+  { tide: 2, name: 'FOOTPRINT WIFE', learn: 1.1, forget: 0.95, speed: 0.05 },
+  { tide: 3, name: 'LANE-KEEPER', learn: 1.2, forget: 0.9, speed: 0.1 },
+  { tide: 4, name: 'WICK-IGNORER', learn: 1.3, forget: 0.85, speed: 0.15 },
+  { tide: 5, name: 'DARK-LISTENER', learn: 1.4, forget: 0.8, speed: 0.2 },
+  { tide: 6, name: 'SEAL-WATCHER', learn: 1.5, forget: 0.75, speed: 0.25 },
+  { tide: 7, name: 'ROUTE-PROPHET', learn: 1.65, forget: 0.7, speed: 0.3 },
+  { tide: 8, name: 'TIDE-BELL WIFE', learn: 1.8, forget: 0.65, speed: 0.35 },
+  { tide: 9, name: 'SHE KNOWS YOUR ROUTE', learn: 2.0, forget: 0.55, speed: 0.45 },
+];
+function tideForm(s) { return TIDE_FORMS[Math.min(TIDES, Math.max(1, s.tide || 1)) - 1]; }
 const ROUTES = [
   { id: 'left', name: 'LEFT ARCADE', x: -4.6, speed: 0.92, oilRate: 0.7, cover: 'stalls break her line of sight' },
   { id: 'centre', name: 'FLOODED CENTRE', x: 0, speed: 1.0, oilRate: 1.0, cover: 'fast wading, nowhere to hide' },
@@ -40,6 +61,9 @@ const REFITS = [
   { id: 'salt-shoes', name: 'SALT SHOES', cost: 20, effect: 'your lane repeats fade twice as fast in the dark' },
   { id: 'long-wick', name: 'LONG WICK', cost: 15, effect: 'throw wick costs 10 oil instead of 18' },
   { id: 'thick-glass', name: 'THICK GLASS', cost: 24, effect: 'oil burns 20% slower in every lane' },
+  { id: 'salt-ward', name: 'SALT WARD', cost: 28, effect: 'the first ambush on a known lane fails, once a tide' },
+  { id: 'breath-flask', name: 'BREATH FLASK', cost: 17, effect: 'breath returns twice as fast standing still' },
+  { id: 'tide-bell', name: 'TIDE BELL', cost: 21, effect: 'ring once a tide: +20s before the water takes the room' },
 ];
 const FORKS = [
   { room: 3, bright: 'BURN BRIGHT — see the exit door, −40 oil, she sees you', dim: 'DIM & HIDE — +dark, she loses your route, water rises' },
@@ -65,6 +89,10 @@ function newState() {
     // Campaign: nine tides, three dry seals a tide, four learned tricks.
     tide: 1, sealsLit: 0, sealsTotal: 3, medals: [], lanesUsed: [],
     habits: { bright: 0, dim: 0, wick: 0, run: 0 },
+    // 36 route habits: bright repeats counted per room AND per lane.
+    roomLaneRepeats: ROOMS.map(() => ({ left: 0, centre: 0, right: 0 })),
+    roomLaneSeconds: ROOMS.map(() => ({ left: 0, centre: 0, right: 0 })),
+    roomsCrossed: [], wardUsed: false, tideBellUsed: false,
     lastChoice: 'BURNED BRIGHT DOWN THE CENTRE', bellUsedRoom: -1,
   };
 }
@@ -90,9 +118,38 @@ function ensureMothMemory(s) {
     if (!(s.brightRouteSeconds[r.id] >= 0)) s.brightRouteSeconds[r.id] = 0;
     if (!(s.brightRouteRepeats[r.id] >= 0)) s.brightRouteRepeats[r.id] = 0;
   });
+  if (!Array.isArray(s.roomLaneRepeats) || s.roomLaneRepeats.length !== ROOMS.length)
+    s.roomLaneRepeats = ROOMS.map(() => ({ left: 0, centre: 0, right: 0 }));
+  if (!Array.isArray(s.roomLaneSeconds) || s.roomLaneSeconds.length !== ROOMS.length)
+    s.roomLaneSeconds = ROOMS.map(() => ({ left: 0, centre: 0, right: 0 }));
   if (s.lastBrightRoute === undefined) s.lastBrightRoute = null;
   if (!(s.brightRouteStreak >= 0)) s.brightRouteStreak = 0;
   return s;
+}
+// How many of her 40 habits are already awake: route habits with at
+// least one bright repeat in that room-lane, plus tricks used twice.
+function habitsKept(s) {
+  ensureMothMemory(s);
+  let n = 0;
+  s.roomLaneRepeats.forEach(room => ROUTES.forEach(r => { if (room[r.id] >= 1) n += 1; }));
+  TRICKS.forEach(t => { if ((s.habits[t] || 0) >= 2) n += 1; });
+  return n;
+}
+// Crossing into a new room banks that room's medals for this tide:
+// unseen / varied / dark, judged on how Mara actually crossed it.
+function awardRoomMedals(s) {
+  if (!s.roomsCrossed) s.roomsCrossed = [];
+  if (s.roomsCrossed.includes(s.room)) return [];
+  s.roomsCrossed.push(s.room);
+  const won = [];
+  const earn = kind => {
+    const id = 'T' + s.tide + ' R' + (s.room + 1) + ' ' + kind;
+    if (!s.medals.includes(id)) { s.medals.push(id); won.push(kind); }
+  };
+  if (s.mothLearn < 0.3) earn('UNSEEN');
+  if (s.lanesUsed.length >= 3) earn('VARIED ROUTE');
+  if (!s.bright) earn('DARK CROSSING');
+  return won;
 }
 // One bright repeat is worth more than one bright second: a lane she has
 // seen Mara choose again and again is a lane she can wait on.
@@ -152,13 +209,16 @@ function recordBrightRoute(s, route, dt, moving) {
   if (s.bright && moving) {
     if (s.lastBrightRoute !== route.id) {
       s.brightRouteRepeats[route.id] += 1;
+      s.roomLaneRepeats[s.room][route.id] += 1;
       s.brightRouteStreak = 0;
       s.lastBrightRoute = route.id;
     }
     s.brightRouteSeconds[route.id] += dt;
+    s.roomLaneSeconds[s.room][route.id] += dt;
     s.brightRouteStreak += dt;
     while (s.brightRouteStreak >= 3) {
       s.brightRouteRepeats[route.id] += 1;
+      s.roomLaneRepeats[s.room][route.id] += 1;
       s.brightRouteStreak -= 3;
     }
     ROUTES.forEach(r => {
@@ -185,7 +245,10 @@ function tickSystems(s, dt, input) {
   if (s.mode !== 'play') return s;
   const route = routeForX(input.x);
   s.route = route.id;
+  const prevRoom = s.room;
   s.room = roomForZ(input.z);
+  if (s.room !== prevRoom) awardRoomMedals(s);
+  const form = tideForm(s);
   s.tideSeconds = Math.max(0, s.tideSeconds - dt);
   s.waterDepth = 0.42 + (167 - s.tideSeconds) * 0.004;
   let burn = (s.bright ? 1.55 : 0.42) * route.oilRate;
@@ -194,7 +257,7 @@ function tickSystems(s, dt, input) {
   s.oil = Math.max(0, s.oil - burn * dt);
   if (input.running && input.moving) { const boots = (s.refitsOwned || []).includes('dry-boots') ? 0.5 : 1; s.breath = Math.max(0, s.breath - 7.5 * boots * dt); s.habits.run += dt * 0.05; }
   else if (input.moving) s.breath = Math.max(0, s.breath - 1.6 * dt);
-  else s.breath = Math.min(100, s.breath + 5.5 * dt);
+  else s.breath = Math.min(100, s.breath + 5.5 * ((s.refitsOwned || []).includes('breath-flask') ? 2 : 1) * dt);
   // She learns the route you repeat in bright light; darkness unteaches
   // her. The prediction is lane-specific: repeating the lane she already
   // waits on (rail or open centre) feeds her fastest, while showing her a
@@ -205,14 +268,14 @@ function tickSystems(s, dt, input) {
   const onPredicted = intercept.routeId !== null && intercept.routeId === route.id;
   const wrongFooted = intercept.routeId !== null && intercept.routeId !== route.id;
   if (s.bright && input.moving) {
-    let learnRate = 0.028;
+    let learnRate = 0.028 * form.learn;
     if (onPredicted) learnRate += 0.035 * intercept.confidence;
     else if (wrongFooted) learnRate -= 0.02;
     s.mothLearn = Math.min(1, Math.max(0, s.mothLearn + learnRate * dt));
   } else {
-    s.mothLearn = Math.max(0, s.mothLearn - (0.045 + (s.bright ? 0 : 0.015)) * dt);
+    s.mothLearn = Math.max(0, s.mothLearn - (0.045 + (s.bright ? 0 : 0.015)) * form.forget * dt);
   }
-  let mothSpeed = 0.55 + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
+  let mothSpeed = 0.55 + form.speed + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
   if (onPredicted) mothSpeed += (s.bright ? 0.55 : 0.3) * intercept.confidence;
   else if (wrongFooted) mothSpeed -= (s.bright ? 0.45 : 0.3) * intercept.confidence;
   mothSpeed = Math.max(0.08, mothSpeed);
@@ -220,6 +283,15 @@ function tickSystems(s, dt, input) {
   // BRINE ROPE refit: once a room, dragged salt freezes her at 3m.
   if ((s.refitsOwned || []).includes('bell-rope') && s.mothDistance < 3 && s.bellUsedRoom !== s.room) {
     s.bellUsedRoom = s.room; s.mothDistance += 6; s.lastChoice = 'THE BRINE ROPE HELD HER';
+  }
+  // SALT WARD refit: the first time she closes on a lane she knows,
+  // the ward breaks her stride once a tide instead of ending the run.
+  if ((s.refitsOwned || []).includes('salt-ward') && !s.wardUsed && s.mothDistance < 1.2 && onPredicted) {
+    s.wardUsed = true; s.mothDistance += 7; s.lastChoice = 'THE SALT WARD BROKE HER STRIDE';
+  }
+  // TIDE BELL refit: rings itself once a tide at 10s, buying +20s.
+  if ((s.refitsOwned || []).includes('tide-bell') && !s.tideBellUsed && s.tideSeconds <= 10) {
+    s.tideBellUsed = true; s.tideSeconds += 20; s.lastChoice = 'THE TIDE BELL BOUGHT 20 SECONDS';
   }
   if (s.oil <= 0) { s.mode = 'death'; s.deathCause = 'THE LAST LANTERN DROWNED IN ITS OWN OIL'; }
   if (s.breath <= 0) { s.mode = 'death'; s.deathCause = 'THE WATER TOOK HER BREATH'; }
@@ -311,7 +383,7 @@ function buyRefit(s, id) {
   return true;
 }
 function nextRefits(s) { return REFITS.filter(r => !s.refitsOwned.includes(r.id)).slice(0, 3); }
-// Medals: three per tide, twenty-seven across the campaign.
+// Tide medals bank alongside the 324 room medals on escape.
 function awardMedals(s) {
   const won = [];
   const earn = kind => {
@@ -328,7 +400,7 @@ function awardMedals(s) {
 // and each tide runs shorter than the last.
 function advanceTide(s) {
   if (s.tide >= TIDES) { s.mode = 'escape'; return s; }
-  s.tide += 1; s.mode = 'play'; s.sealsLit = 0; s.lanesUsed = [];
+  s.tide += 1; s.mode = 'play'; s.sealsLit = 0; s.lanesUsed = []; s.roomsCrossed = []; s.wardUsed = false; s.tideBellUsed = false;
   s.oil = Math.min(100, s.oil + 45); s.breath = 100;
   s.tideSeconds = Math.max(80, 190 - s.tide * 12);
   s.mothDistance = 16; s.bellUsedRoom = -1;

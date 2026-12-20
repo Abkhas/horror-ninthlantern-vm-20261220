@@ -8,7 +8,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.5;
+renderer.toneMappingExposure = 1.72;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03100e);
 scene.fog = new THREE.FogExp2(0x041613, 0.016);
@@ -18,12 +18,12 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .85));
-const moon = new THREE.DirectionalLight(0x8fd8c8, .5);
+scene.add(new THREE.HemisphereLight(0x5d9682, 0x12241c, 1.15));
+const moon = new THREE.DirectionalLight(0x8fd8c8, .85);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.12); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.78); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.38); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -118,7 +118,8 @@ function restart() {
   // medals carry into the next attempt. Only the tide attempt resets.
   const keep = { habits: state.habits, medals: state.medals, refitsOwned: state.refitsOwned,
     tide: state.mode === 'escape' ? Math.min(TIDES, state.tide + 1) : state.tide,
-    brightRouteSeconds: state.brightRouteSeconds, brightRouteRepeats: state.brightRouteRepeats };
+    brightRouteSeconds: state.brightRouteSeconds, brightRouteRepeats: state.brightRouteRepeats,
+    roomLaneRepeats: state.roomLaneRepeats, roomLaneSeconds: state.roomLaneSeconds };
   state = Object.assign(newState(), keep);
   state.tideSeconds = Math.max(80, 190 - state.tide * 12);
   lastMothShift = 'cone-edge';
@@ -137,7 +138,7 @@ function showEscape() {
   showPanel('<h1>ESCAPED</h1><p>THE DRY DOOR SHUTS · THE ARCADE DRAINS BEHIND YOU<br>' +
     'THE SALTWIFE WAITS ON A LANE YOU NEVER TOOK</p><div class="stats">' +
     '<div><b>12/12</b><label>ROOMS CROSSED</label></div>' +
-    '<div><b>' + state.medals.length + '/27</b><label>MEDALS</label></div>' +
+    '<div><b>' + state.medals.length + '/324</b><label>MEDALS</label></div>' +
     '<div><b>TIDE ' + state.tide + '/9</b><label>SHE REMEMBERS</label></div>' +
     '<div><b>' + Math.round(state.oil) + '</b><label>OIL LEFT</label></div>' +
     '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
@@ -152,7 +153,8 @@ function showDeath() {
     '<div><b>' + Math.round(state.mothLearn * 100) + '%</b><label>SHE KNEW</label></div>' +
     '<div><b>ROOM ' + (state.room + 1) + '/12</b><label>REACHED</label></div>' +
     '<div><b>' + state.sealsLit + '/3</b><label>DRY SEALS</label></div>' +
-    '<div><b>' + fmtClock(state.tideSeconds) + '</b><label>TIDE LEFT</label></div></div>' +
+    '<div><b>' + fmtClock(state.tideSeconds) + '</b><label>TIDE LEFT</label></div>' +
+    '<div><b>' + habitsKept(state) + '/40</b><label>HABITS SHE KEEPS</label></div></div>' +
     '<p>PRESS R — SHE KEEPS WHAT SHE LEARNED</p>');
 }
 function updateHUD() {
@@ -186,13 +188,16 @@ function updateHUD() {
   const h = state.habits;
   const learned = (n) => n >= 2 ? ' LEARNED' : '';
   document.getElementById('habits').textContent =
-    'TRICKS: BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
+    habitsKept(state) + '/40 HABITS KEPT · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
     ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
-    ' · DIM ×' + Math.floor(h.dim) + ' · RUN ×' + Math.floor(h.run) + learned(h.run);
+    ' · RUN ×' + Math.floor(h.run) + learned(h.run);
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
     ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
+  if (!refitMode) document.getElementById('forkTitle').textContent =
+    wait.routeId ? 'WATER AT YOUR KNEES — SHE WAITS ' + wait.label
+      : "WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE";
   mara.userData.menace = state.mothLearn;
   mara.userData.refits = state.refitsOwned;
 }
@@ -201,16 +206,23 @@ const shot = new URLSearchParams(location.search).get('shot');
 function stageShot(n) {
   // Every staged shot is a real reachable state: same systems, same HUD.
   state.tide = 3; state.sealsLit = 2; state.habits = { bright: 3, dim: 1, wick: 2, run: 2 };
-  state.medals = ['T1 VARIED ROUTE', 'T2 UNSEEN', 'T2 VARIED ROUTE'];
+  state.medals = ['T1 R1 UNSEEN', 'T1 R2 VARIED ROUTE', 'T2 R1 UNSEEN', 'T2 R3 DARK CROSSING', 'T3 R1 VARIED ROUTE', 'T3 R2 UNSEEN'];
+  state.roomLaneRepeats[0].centre = 2; state.roomLaneRepeats[1].centre = 3;
+  state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -3.4; player.z = -21; mothPos.x = 0.3; mothPos.z = -27.6; state.room = 2;
+    player.x = -3.9; player.z = -23; mothPos.x = 1.7; mothPos.z = -30.6; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
     state.brightRouteSeconds.centre = 5.4; state.brightRouteRepeats.centre = 3;
     state.brightRouteSeconds.left = .5; state.brightRouteRepeats.left = 1;
     state.brightRouteRepeats.right = 0;
+    // Her 36 room-lane habits, partly awake by tide 3: centre of rooms
+    // 1-3, left of room 2 — the cover count is the real system state.
+    state.roomLaneRepeats[0].centre = 2; state.roomLaneRepeats[1].centre = 3;
+    state.roomLaneRepeats[1].left = 1; state.roomLaneRepeats[2].centre = 3;
+    state.roomLaneRepeats[2].left = 1;
   } else if (n === '2') { // death: she stepped out of the cone edge
     player.x = -1.2; player.z = -84; mothPos.x = 1.6; mothPos.z = -90.5; state.room = 7;
     state.oil = 18; state.breath = 12; state.bright = true; state.mothLearn = .96;
@@ -228,7 +240,7 @@ function stageShot(n) {
     state.brightRouteSeconds.left = .6; state.brightRouteRepeats.left = 1;
     toggleRefits(true);
     document.getElementById('forkTitle').textContent =
-      'ROOM 8 · SECOND SEAL LIT — REFITS COST OIL, SHE LEARNS TRICKS';
+      'ROOM 8 · SECOND SEAL LIT — 12 REFITS COST OIL, SHE LEARNS TRICKS';
   } else if (n === '4') { // escape at the dry door, third seal lit
     player.x = -1.6; player.z = -160; mothPos.x = 4.6; mothPos.z = -164; state.room = 11;
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
@@ -300,18 +312,18 @@ function frame() {
     player.speed = shot === '2' ? .15 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .95 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? .35 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);
   moth.position.set(mothPos.x, 0, mothPos.z);
-  moth.rotation.y = Math.PI + .35 + Math.sin(t * .5) * .12;
+  moth.rotation.y = Math.PI + .18 + Math.sin(t * .5) * .12;
   animateMothwife(moth, t, state.mothLearn);
   animateWorld(t, dt, player.z);
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) document.getElementById('toast').style.opacity = 0; }
   // Camera: third-person chase, Mara large in frame, corridor ahead.
-  let camX = player.x * .6 - 3.0, camY = 2.55, camZ = player.z + 7.9;
-  let lookX = player.x * .5 + 1.5, lookY = 2.7, lookZ = player.z - 13;
+  let camX = player.x * .6 - 3.1, camY = 3.4, camZ = player.z + 9.4;
+  let lookX = player.x * .5 + 2.0, lookY = 3.4, lookZ = player.z - 13;
   if (shot === '2') { camX = player.x - 4.6; camY = 2.9; camZ = player.z + 8.6; lookX = 1.8; lookY = 3.1; lookZ = player.z - 12; }
   if (shot === '3') { camX = -6.3; camY = 3.6; camZ = -84.5; lookX = 1.2; lookY = 2.8; lookZ = -99; }
   if (shot === '4') { camX = -6.4; camY = 5.3; camZ = -147.5; lookX = .6; lookY = 3.0; lookZ = -164; }
