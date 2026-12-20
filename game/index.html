@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>THE NINTH LANTERN — light the 9th before the tide bell, or the Mothwife learns your route</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="app"><canvas id="c"></canvas>
+<div id="vignette"></div>
+<!-- Block 1: title + objective + clock -->
+<div id="top"><b>THE NINTH LANTERN</b><span id="objective">MARA VENN · CARRY 8 LIT LANTERNS · LIGHT THE 9TH</span><em id="bell">TIDE BELL 2:47</em></div>
+<!-- Block 2: giant resource readout -->
+<div id="vitals"><div class="vit"><label>OIL</label><b id="oil">62</b><i id="oilBar"><u style="width:62%"></u></i></div>
+<div class="vit small"><label>BREATH</label><b id="breath">71</b><i id="breathBar"><u style="width:71%"></u></i></div>
+<div id="lanterns">🏮🏮🏮🏮🏮🏮🏮🏮<span>○ 9TH DARK</span></div></div>
+<!-- Block 3: the priced fork -->
+<div id="fork"><h2 id="forkTitle">WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE</h2>
+<button id="opt1"><b>1</b><span>BURN BRIGHT<small>SEE THE EXIT DOOR · −40 OIL · SHE SEES YOU</small></span></button>
+<button id="opt2"><b>2</b><span>DIM &amp; HIDE<small>+DARK · SHE LOSES YOUR ROUTE · WATER RISES</small></span></button></div>
+<!-- Block 4: room / route strip -->
+<div id="strip"><span id="room">ROOM 3 OF 7 · SALT STALLS</span><span id="route">ROUTE: FLOODED CENTRE</span><span class="hot" id="threat">MOTHWIFE: LEARNING YOUR ROUTE</span></div>
+<!-- Block 5: keys -->
+<div id="keys">WASD WADE · MOUSE LOOK · SHIFT RUN · F BURN/DIM · E LIGHT LANTERN · 1/2 CHOOSE · R RESTART</div>
+<div id="panel"></div>
+<div id="toast"></div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="systems.js"></script><script src="world.js"></script>
+<script src="actors.js"></script><script src="main.js"></script>
+</body></html>

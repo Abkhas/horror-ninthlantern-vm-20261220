@@ -1,0 +1,266 @@
+// THE NINTH LANTERN — world: flooded market arcade, stalls, arches, bells,
+// hanging lanterns, rain, reflective floodwater, fork doors, lantern room.
+'use strict';
+function canvasTex(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+function stoneTexture() {
+  return canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#17302c'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const v = 18 + ((x * 37 + y * 61) % 26);
+      g.fillStyle = `rgb(${v},${v + 26},${v + 22})`;
+      g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+      g.fillStyle = 'rgba(255,220,150,.06)'; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 7);
+    }
+    g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 3;
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+  });
+}
+function awningTexture(c1, c2) {
+  return canvasTex(128, 128, (g, w, h) => {
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * 16, 0, 16, h); }
+    g.fillStyle = 'rgba(0,0,0,.28)'; for (let i = 0; i < 40; i++) g.fillRect((i * 53) % w, (i * 91) % h, 9, 22);
+  });
+}
+function signTexture(text, sub, fg, bg) {
+  const t = canvasTex(512, 160, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = fg; g.lineWidth = 7; g.strokeRect(9, 9, w - 18, h - 18);
+    g.fillStyle = fg; g.textAlign = 'center'; g.font = '900 34px Georgia,serif';
+    g.fillText(text, w / 2, 74);
+    g.font = '700 22px Arial'; g.fillText(sub, w / 2, 122);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+function box(w, h, d, mat, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  (parent || scene).add(m); return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent, seg) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 14), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  (parent || scene).add(m); return m;
+}
+const MAT = {};
+function buildMaterials() {
+  MAT.stone = new THREE.MeshStandardMaterial({ map: stoneTexture(), roughness: .55, metalness: .25 });
+  MAT.stone.map.repeat.set(3, 60);
+  MAT.wall = new THREE.MeshStandardMaterial({ color: 0x2e5a4e, roughness: .9 });
+  MAT.wallDark = new THREE.MeshStandardMaterial({ color: 0x1a3d36, roughness: .95 });
+  MAT.wood = new THREE.MeshStandardMaterial({ color: 0x5a3a1e, roughness: .85 });
+  MAT.woodDark = new THREE.MeshStandardMaterial({ color: 0x33200f, roughness: .9 });
+  MAT.brass = new THREE.MeshStandardMaterial({ color: 0xc9973f, roughness: .35, metalness: .85 });
+  MAT.iron = new THREE.MeshStandardMaterial({ color: 0x2a3138, roughness: .5, metalness: .7 });
+  MAT.glowAmber = new THREE.MeshBasicMaterial({ color: 0xffc46b });
+  MAT.glowPale = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+  MAT.awnings = [
+    new THREE.MeshStandardMaterial({ map: awningTexture('#7a2e22', '#d8c49a'), roughness: .9, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: awningTexture('#14524c', '#d8c49a'), roughness: .9, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: awningTexture('#27436e', '#c8b088'), roughness: .9, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: awningTexture('#5e2a52', '#d8c49a'), roughness: .9, side: THREE.DoubleSide }),
+  ];
+  MAT.crate = new THREE.MeshStandardMaterial({ color: 0x6e4c26, roughness: .9 });
+  MAT.sack = new THREE.MeshStandardMaterial({ color: 0x9a8a68, roughness: 1 });
+  MAT.jar = new THREE.MeshStandardMaterial({ color: 0x7a4a2e, roughness: .6 });
+}
+const hangingLanterns = [], splashRings = [], bells = [];
+let rainLines, rainPos, exitDoorGlow, forkBrightDoor, forkDarkDoor, ninthLanternMesh;
+function makeLantern(scale) {
+  const g = new THREE.Group();
+  const cap = cyl(.16, .22, .12, MAT.iron, 0, .34, 0, g, 8);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(.19, .23, .52, 10),
+    new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .95 }));
+  glass.position.y = 0; g.add(glass);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), MAT.glowPale);
+  g.add(core);
+  cyl(.22, .16, .1, MAT.iron, 0, -.32, 0, g, 8);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + .4;
+    box(.035, .62, .035, MAT.iron, Math.cos(a) * .22, 0, Math.sin(a) * .22, g);
+  }
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .10, depthWrite: false }));
+  g.add(halo);
+  g.scale.setScalar(scale || 1);
+  g.userData.glass = glass; g.userData.halo = halo;
+  return g;
+}
+function reflectionStreak(x, z, len, color, opacity) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.55, len),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, .035, z); scene.add(m); return m;
+}
+function buildArcade() {
+  buildMaterials();
+  // Flooded reflective floor: dark wet stone under a translucent water skin.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(17, 190), MAT.stone);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -78); floor.receiveShadow = true; scene.add(floor);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(17, 190),
+    new THREE.MeshStandardMaterial({ color: 0x0a3532, roughness: .08, metalness: .85, transparent: true, opacity: .45 }));
+  water.rotation.x = -Math.PI / 2; water.position.set(0, .045, -78); water.receiveShadow = true; scene.add(water);
+  // Walls + vaulted ceiling ribs.
+  box(1.2, 11, 190, MAT.wallDark, -8.6, 5.5, -78);
+  box(1.2, 11, 190, MAT.wallDark, 8.6, 5.5, -78);
+  const ceil = box(18.4, .6, 190, MAT.wallDark, 0, 10.6, -78); ceil.castShadow = false;
+  // Arches every room, with room signs and a hanging bell.
+  ROOMS.forEach((room, i) => {
+    const z = room.z - 13;
+    box(1.1, 9.4, 1.1, MAT.wall, -7.6, 4.7, z);
+    box(1.1, 9.4, 1.1, MAT.wall, 7.6, 4.7, z);
+    const lintel = box(16.4, 1.5, 1.1, MAT.wall, 0, 9.2, z);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2),
+      new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c') }));
+    sign.position.set(0, 8.05, z + .58); scene.add(sign);
+    // Bell on a rope at the arch corner.
+    const bellG = new THREE.Group(); bellG.position.set(i % 2 ? 6.4 : -6.4, 8.4, z);
+    cyl(.03, .03, 1.4, MAT.woodDark, 0, -.7, 0, bellG, 6);
+    const bell = cyl(.14, .42, .62, MAT.brass, 0, -1.65, 0, bellG, 14);
+    const clap = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 8), MAT.iron);
+    clap.position.y = -2.0; bellG.add(clap);
+    scene.add(bellG); bells.push(bellG);
+    void lintel; void bell;
+  });
+  // Market stalls both sides: counter, posts, striped awning, goods.
+  for (let i = 0; i < 26; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = 8 - Math.floor(i / 2) * 13.5 - (side > 0 ? 5 : 0);
+    const x = side * 7.05; if (z < -136) continue;
+    const stall = new THREE.Group(); stall.position.set(x, 0, z); stall.rotation.y = side > 0 ? -0.06 : 0.06;
+    box(3.4, 1.15, 5.2, MAT.wood, 0, .58, 0, stall);
+    box(3.7, .16, 5.5, MAT.woodDark, 0, 1.22, 0, stall);
+    [[-1.55, -2.45], [1.55, -2.45], [-1.55, 2.45], [1.55, 2.45]].forEach(p =>
+      cyl(.07, .07, 3.6, MAT.woodDark, p[0], 1.8, p[1], stall, 8));
+    const awn = box(2.6, .14, 5.0, MAT.awnings[i % 4], -side * .05, 4.95, 0, stall);
+    awn.rotation.z = side * .08;
+    // Goods: crates, sacks, jars, cloth bolts — half drowned.
+    box(.9, .9, .9, MAT.crate, -0.9, 1.75, -1.5, stall);
+    box(.75, .75, .75, MAT.crate, -0.85, 2.55, -1.45, stall);
+    const sack = new THREE.Mesh(new THREE.SphereGeometry(.55, 10, 8), MAT.sack);
+    sack.scale.y = .8; sack.position.set(.8, 1.65, .6); sack.castShadow = true; stall.add(sack);
+    cyl(.3, .42, .95, MAT.jar, .7, 1.78, -1.1, stall, 10);
+    cyl(.24, .34, .8, MAT.jar, 1.15, 1.7, 1.7, stall, 10);
+    const bolt = cyl(.22, .22, 2.4, MAT.awnings[(i + 1) % 4], -.6, 1.55, 1.6, stall, 10);
+    bolt.rotation.x = Math.PI / 2;
+    // Barrels in the flood beside the stall.
+    cyl(.46, .4, 1.15, MAT.wood, -side * 1.95, .5, 1.8, stall, 12);
+    cyl(.4, .36, 1.0, MAT.woodDark, -side * 1.9, .42, -1.6, stall, 12);
+    scene.add(stall);
+  }
+  // Hanging lanterns on chains down the centre, swinging.
+  for (let i = 0; i < 15; i++) {
+    const z = 1 - i * 11.5, x = (i % 2 ? 2.7 : -2.7);
+    const pivot = new THREE.Group(); pivot.position.set(x, 10.3, z);
+    cyl(.025, .025, 3.4, MAT.iron, 0, -1.7, 0, pivot, 6);
+    const lan = makeLantern(1.25); lan.position.y = -3.75; pivot.add(lan);
+    scene.add(pivot);
+    hangingLanterns.push({ pivot, phase: i * 1.37 });
+    reflectionStreak(x, z + 1.2, 5.5, 0xff9d2e, .20);
+    if (i % 3 === 0) {
+      const p = new THREE.PointLight(0xffa63e, 1.5, 20, 1.4);
+      p.position.set(x, 6.4, z); scene.add(p);
+    }
+  }
+  // The priced fork made physical: bright exit door left, dark hide-curtain right.
+  const forkZ = -42.5;
+  forkBrightDoor = new THREE.Group(); forkBrightDoor.position.set(-3.4, 0, forkZ);
+  box(3.7, 6.4, .5, MAT.woodDark, 0, 3.2, 0, forkBrightDoor);
+  exitDoorGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.6),
+    new THREE.MeshBasicMaterial({ color: 0xffdf9e }));
+  exitDoorGlow.position.set(0, 2.95, .28);
+  [-.95,0,.95].forEach(mx=>box(.14,5.6,.1,MAT.woodDark,mx,2.95,.34,forkBrightDoor));
+  box(2.9,.16,.1,MAT.woodDark,0,4.6,.34,forkBrightDoor); forkBrightDoor.add(exitDoorGlow);
+  const exitSign = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 1.34),
+    new THREE.MeshBasicMaterial({ map: signTexture('EXIT →', 'BURN BRIGHT · −40 OIL', '#2a1602', '#ffd98a') }));
+  exitSign.position.set(0, 7.05, .3); forkBrightDoor.add(exitSign);
+  scene.add(forkBrightDoor); reflectionStreak(-3.4, forkZ + 3.4, 7, 0xffe9b0, .30);
+  forkDarkDoor = new THREE.Group(); forkDarkDoor.position.set(3.6, 0, forkZ);
+  box(3.7, 6.4, .5, MAT.wallDark, 0, 3.2, 0, forkDarkDoor);
+  const curtain = box(2.9, 5.6, .18, new THREE.MeshStandardMaterial({ color: 0x101a2e, roughness: 1 }), 0, 2.55, .3, forkDarkDoor);
+  curtain.position.y=2.95; curtain.castShadow = false;
+  const hideSign = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 1.34),
+    new THREE.MeshBasicMaterial({ map: signTexture('HIDE', 'DIM · +DARK · WATER RISES', '#bfe9d8', '#0a1420') }));
+  hideSign.position.set(0, 7.05, .3); forkDarkDoor.add(hideSign);
+  scene.add(forkDarkDoor);
+  // Ninth lantern room: ring of eight lit stands + the dark ninth, centre.
+  const roomZ = -158;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const x = Math.cos(a) * 4.6, z = roomZ + Math.sin(a) * 4.6;
+    cyl(.09, .13, 2.1, MAT.iron, x, 1.05, z, scene, 8);
+    const lan = makeLantern(1.35); lan.position.set(x, 2.55, z); scene.add(lan);
+    reflectionStreak(x, z + 1, 3.6, 0xff9d2e, .22);
+  }
+  cyl(.16, .22, 2.9, MAT.brass, 0, 1.45, roomZ, scene, 10);
+  ninthLanternMesh = makeLantern(2.45);
+  ninthLanternMesh.position.set(0, 3.7, roomZ);
+  ninthLanternMesh.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0x24333a, transparent: true, opacity: .85 });
+  ninthLanternMesh.userData.halo.visible = false;
+  scene.add(ninthLanternMesh);
+  const ninthSign = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 2.4),
+    new THREE.MeshBasicMaterial({ map: signTexture('THE NINTH LANTERN', 'PRESS E · LIGHT IT BEFORE THE BELL', '#ffd98a', '#0a201c') }));
+  ninthSign.position.set(0, 8.3, roomZ - 5.5); scene.add(ninthSign);
+  const roomLight = new THREE.PointLight(0xffa63e, 2.4, 34, 1.3);
+  roomLight.position.set(0, 5.5, roomZ); scene.add(roomLight);
+  // Escape door beyond the ninth lantern, dawn behind it.
+  const dawn = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 7.6),
+    new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+  [-1.7,0,1.7].forEach(mx=>box(.22,7.6,.18,MAT.woodDark,mx,3.8,roomZ-9.35));
+  box(5.4,.24,.18,MAT.woodDark,0,5.6,roomZ-9.35);
+  dawn.position.set(0, 3.8, roomZ - 9.6); scene.add(dawn);
+  box(.5, 8.2, .6, MAT.woodDark, -3, 4.1, roomZ - 9.4);
+  box(.5, 8.2, .6, MAT.woodDark, 3, 4.1, roomZ - 9.4);
+  box(6.6, .6, .6, MAT.woodDark, 0, 8.2, roomZ - 9.4);
+  reflectionStreak(0, roomZ - 6, 8, 0xffe3ae, .3);
+  buildRain(); buildSplashes();
+}
+function buildRain() {
+  const N = 900; rainPos = new Float32Array(N * 6);
+  for (let i = 0; i < N; i++) {
+    const x = (Math.random() - .5) * 30, y = Math.random() * 16, z = 16 - Math.random() * 90;
+    rainPos.set([x, y, z, x + .12, y - .55, z], i * 6);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  rainLines = new THREE.LineSegments(geo,
+    new THREE.LineBasicMaterial({ color: 0x9fd8cc, transparent: true, opacity: .34 }));
+  scene.add(rainLines);
+}
+function buildSplashes() {
+  for (let i = 0; i < 26; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.32, .022, 6, 22),
+      new THREE.MeshBasicMaterial({ color: 0xbfe9d8, transparent: true, opacity: .5, depthWrite: false }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set((Math.random() - .5) * 13, .07, 10 - Math.random() * 80);
+    ring.userData.phase = Math.random();
+    scene.add(ring); splashRings.push(ring);
+  }
+}
+function animateWorld(t, dt, focusZ) {
+  hangingLanterns.forEach(h => {
+    h.pivot.rotation.z = Math.sin(t * 1.15 + h.phase) * .13;
+    h.pivot.rotation.x = Math.cos(t * .9 + h.phase) * .09;
+  });
+  bells.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.7 + i * 2.1) * .07; });
+  splashRings.forEach(r => {
+    const p = (t * .7 + r.userData.phase) % 1;
+    r.scale.setScalar(.5 + p * 1.7);
+    r.material.opacity = .5 * (1 - p);
+    if (r.position.z > focusZ + 16) r.position.z -= 80;
+    if (r.position.z < focusZ - 70) r.position.z += 80;
+  });
+  if (rainLines) {
+    const arr = rainLines.geometry.attributes.position.array;
+    for (let i = 0; i < arr.length; i += 6) {
+      arr[i + 1] -= dt * 13; arr[i + 4] -= dt * 13;
+      if (arr[i + 1] < 0) { const y = 13 + Math.random() * 4; arr[i + 1] = y; arr[i + 4] = y - .55; arr[i + 2] = focusZ + 14 - Math.random() * 80; arr[i + 5] = arr[i + 2]; }
+    }
+    rainLines.geometry.attributes.position.needsUpdate = true;
+  }
+  if (exitDoorGlow) exitDoorGlow.material.color.setHSL(.11, .85, .78 + Math.sin(t * 2.2) * .05);
+}

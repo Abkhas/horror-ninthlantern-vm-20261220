@@ -1,0 +1,165 @@
+// THE NINTH LANTERN — actors: Mara Venn the watchman (lantern frame, wading
+// legs, swinging arm) and the Mothwife (tall, half-seen, moth wings, long
+// arms) who stands where the light cone ends.
+'use strict';
+function actorMat(color, rough) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough == null ? .85 : rough });
+}
+function buildMara() {
+  const g = new THREE.Group();
+  const coat = actorMat(0xc24a2a), coatDark = actorMat(0x8a3324);
+  const skin = actorMat(0xd9a37e, .65), scarfM = actorMat(0xffc46b, .9);
+  const trouser = actorMat(0x22343c), boot = actorMat(0x1a120a);
+  // Wading legs (animated swing, boots break the flood surface).
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.set(-.17, 1.02, 0); legR.position.set(.17, 1.02, 0);
+  cyl(.13, .16, .95, trouser, 0, -.45, 0, legL, 10);
+  cyl(.13, .16, .95, trouser, 0, -.45, 0, legR, 10);
+  box(.2, .14, .42, boot, 0, -.95, -.08, legL);
+  box(.2, .14, .42, boot, 0, -.95, -.08, legR);
+  g.add(legL, legR);
+  // Long watchman's coat, flared skirt in the water.
+  const skirt = cyl(.34, .62, 1.05, coatDark, 0, 1.28, 0, g, 14);
+  const torso = cyl(.3, .38, .95, coat, 0, 2.12, 0, g, 14);
+  box(.66, .13, .5, actorMat(0x2a1602), 0, 1.72, 0, g); // belt
+  const buckle = box(.18, .16, .06, MAT.brass, 0, 1.72, -.27, g);
+  // Head, wide-brim hat, amber scarf streaming.
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 18, 14), skin);
+  head.position.y = 2.92; head.castShadow = true; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.285, 18, 12, 0, Math.PI * 2, 0, 1.5), actorMat(0x2e1a10));
+  hair.position.y = 2.97; g.add(hair);
+  cyl(.46, .49, .07, actorMat(0x7a4a22), 0, 3.13, 0, g, 20); // brim
+  cyl(.27, .31, .34, actorMat(0x96602e), 0, 3.3, 0, g, 16);  // crown
+  const scarf = box(.3, .95, .14, scarfM, .16, 2.25, .42, g);
+  scarf.rotation.x = .12;
+  const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(.24, .1, 8, 16), scarfM);
+  scarfRing.rotation.x = Math.PI / 2; scarfRing.position.y = 2.68; g.add(scarfRing);
+  // Left arm back for balance; right arm forward holding the lantern high.
+  const armL = new THREE.Group(); armL.position.set(-.38, 2.48, 0);
+  const upperL = cyl(.1, .12, .78, coat, 0, -.36, 0, armL, 10);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), skin);
+  handL.position.y = -.8; armL.add(handL);
+  armL.rotation.z = .5; armL.rotation.x = .45; g.add(armL);
+  const armR = new THREE.Group(); armR.position.set(.38, 2.48, 0);
+  cyl(.1, .12, .78, coat, 0, -.36, 0, armR, 10);
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), skin);
+  handR.position.y = -.8; armR.add(handR);
+  armR.rotation.z = -.55; armR.rotation.x = -1.15; g.add(armR);
+  // The carried lantern at the end of her raised arm.
+  const lantern = makeLantern(1.15);
+  lantern.position.set(1.28, 2.58, -.66); g.add(lantern);
+  // Frame of eight lit lanterns on her back — her cargo and her clock.
+  const frame = new THREE.Group(); frame.position.set(0, 2.15, .52);
+  box(.1, 1.5, .1, MAT.iron, -.55, 0, 0, frame);
+  box(.1, 1.5, .1, MAT.iron, .55, 0, 0, frame);
+  box(1.25, .1, .1, MAT.iron, 0, .72, 0, frame);
+  box(1.25, .1, .1, MAT.iron, 0, -.1, 0, frame);
+  const frameLanterns = [];
+  for (let i = 0; i < 8; i++) {
+    const x = -.42 + (i % 4) * .28, y = i < 4 ? .34 : -.48;
+    const mini = makeLantern(.66); mini.position.set(x*1.25, y, .1);
+    frame.add(mini); frameLanterns.push(mini);
+  }
+  g.add(frame);
+  // Lantern light: point glow + the visible cone she walks inside.
+  const glow = new THREE.PointLight(0xffa63e, 3.6, 27, 1.35);
+  glow.position.copy(lantern.position); g.add(glow);
+  const spot = new THREE.SpotLight(0xffc46b, 3.4, 34, .62, .55, 1.1);
+  spot.position.copy(lantern.position);
+  spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
+  g.add(spot); g.add(spot.target);
+  spot.target.position.set(.4, .4, -16);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(3.3, 13.5, 26, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .10, depthWrite: false, side: THREE.DoubleSide }));
+  cone.rotation.x = Math.PI / 2 - .08;
+  cone.position.set(.72, 1.9, -7.6); g.add(cone);
+  // Reflection blob + wading wake under her.
+  const refl = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20),
+    new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .30, depthWrite: false }));
+  refl.rotation.x = -Math.PI / 2; refl.position.y = .06; refl.scale.set(1, 1.9, 1); g.add(refl);
+  void skirt; void torso; void buckle; void upperL;
+  g.userData = { legL, legR, armL, armR, lantern, glow, spot, cone, frameLanterns, scarf };
+  return g;
+}
+function animateMara(mara, t, speed) {
+  const u = mara.userData;
+  const swing = Math.sin(t * (4 + speed * 3)) * (.25 + speed * .3);
+  u.legL.rotation.x = swing; u.legR.rotation.x = -swing;
+  u.armL.rotation.x = .45 - swing * .7;
+  u.armR.rotation.x = -1.15 + Math.sin(t * 2.1) * .06;
+  mara.position.y = Math.abs(Math.sin(t * (4 + speed * 3))) * .07 * (0.4 + speed);
+  u.lantern.rotation.z = Math.sin(t * 2.3) * .14;
+  u.lantern.rotation.x = Math.cos(t * 1.9) * .1;
+  u.scarf.rotation.x = .12 + Math.sin(t * 3.1) * .1;
+  u.frameLanterns.forEach((l, i) => { l.rotation.z = Math.sin(t * 2.6 + i) * .12; });
+  const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
+  u.glow.intensity = 3.6 * flicker * (mara.userData.bright === false ? .45 : 1.25);
+  u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
+  u.cone.material.opacity = mara.userData.bright === false ? .04 : .115;
+  u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
+}
+function buildMothwife() {
+  const g = new THREE.Group();
+  const dress = new THREE.MeshStandardMaterial({ color: 0x2c4252, roughness: .95 });
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0x4a6274, roughness: .9 });
+  const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
+  // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
+  const skirt = cyl(.34, 1.05, 2.9, dress, 0, 1.45, 0, g, 16);
+  const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
+  cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 18, 14), skinPale);
+  head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
+  // Dark hair veil falling past her shoulders.
+  const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
+  // Two small amber eyes — the only part the cone ever catches first.
+  [-.11, .11].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.065, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d }));
+    eye.position.set(x, 4.86, -.26); g.add(eye);
+  });
+  // Moth wings: translucent, veined, folded like a cloak.
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xc8b890, roughness: .6, transparent: true, opacity: .66, side: THREE.DoubleSide, depthWrite: false });
+  const wings = [];
+  [-1, 1].forEach(side => {
+    const wing = new THREE.Mesh(new THREE.CircleGeometry(1.55, 20, 0, Math.PI * 1.15), wingMat);
+    wing.scale.set(1, 1.75, 1);
+    wing.position.set(side * 1.05, 3.3, .35);
+    wing.rotation.set(.15, side * .5, side * 2.25);
+    g.add(wing); wings.push(wing);
+    const spotMark = new THREE.Mesh(new THREE.CircleGeometry(.3, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
+    spotMark.position.set(side * 1.5, 3.9, .75); spotMark.rotation.y = side * .85;
+    g.add(spotMark);
+  });
+  // Long arms hanging past her knees, fingers like twigs.
+  const arms = [];
+  [-1, 1].forEach(side => {
+    const arm = new THREE.Group(); arm.position.set(side * .36, 3.85, 0);
+    cyl(.07, .09, 1.9, dressPale, 0, -.92, 0, arm, 8);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), skinPale);
+    hand.scale.y = 1.7; hand.position.y = -1.95; arm.add(hand);
+    for (let f = 0; f < 4; f++) {
+      const finger = cyl(.018, .012, .42, skinPale, (f - 1.5) * .07, -2.32, 0, arm, 5);
+      finger.rotation.z = (f - 1.5) * .16;
+    }
+    arm.rotation.z = side * .17;
+    g.add(arm); arms.push(arm);
+  });
+  // Half-seen rim: a cold edge light that only ever outlines one side.
+  const rim = new THREE.PointLight(0x7fd8c8, 2.0, 16, 1.5);
+  rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
+  const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
+    new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));
+  refl.rotation.x = -Math.PI / 2; refl.position.y = .055; refl.scale.set(1, 2.1, 1); g.add(refl);
+  void skirt; void torso; void veil;
+  g.userData = { wings, arms, head };
+  return g;
+}
+function animateMothwife(moth, t, menace) {
+  const u = moth.userData;
+  moth.position.y = Math.sin(t * 1.3) * .09; // she glides, feet never splash
+  u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (.5 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
+  u.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 1.1 + i * 2.4) * .1 - menace * .35; });
+  u.head.rotation.z = Math.sin(t * .7) * .09;
+  u.head.rotation.y = Math.sin(t * .45) * .22;
+}
