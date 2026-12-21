@@ -209,3 +209,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #vitals{bottom:44px;left:16px;background:rgba(0,0,0,.55)}
 #scale{font-size:11.5px;text-align:left;left:16px;right:auto}
 #flank{font-size:11.5px}
+
+/* v16 lock-polish: narrower partitioned column, scene breathes,
+   five cover blocks only (title / 89% / vitals / moves / scale) */
+#top b{font-size:23px;letter-spacing:2.4px}
+#monster{width:246px;top:12px;right:14px}
+#monster>b{font-size:62px}
+#learned{width:246px}
+#learnedRows div{font-size:10.5px;line-height:1.42}
+#fork{right:14px;width:246px;bottom:36px}
+#fork h2{font-size:12.5px}
+#fork button{min-height:39px;padding:4px 8px}
+#fork button span{font-size:13px}
+#fork button small{font-size:8.5px}
+.laneChip{font-size:11px;padding:3px 7px}
+#vitals{bottom:40px;padding:5px 10px}
+.vit b{font-size:22px}.vit.small b{font-size:17px}
+#scale{font-size:11px;bottom:10px}

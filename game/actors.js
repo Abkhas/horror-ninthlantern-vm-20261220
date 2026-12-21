@@ -7,7 +7,7 @@ function actorMat(color, rough) {
 }
 function buildMara() {
   const g = new THREE.Group();
-  const coat = actorMat(0xf07a3e), coatDark = actorMat(0x8a3324);
+  const coat = actorMat(0xb85a30), coatDark = actorMat(0x6e2c20);
   const skin = actorMat(0xd9a37e, .65), scarfM = actorMat(0xffc46b, .9);
   const trouser = actorMat(0x22343c), boot = actorMat(0x1a120a);
   // Wading legs (animated swing, boots break the flood surface).
@@ -28,7 +28,7 @@ function buildMara() {
   head.position.y = 2.92; head.castShadow = true; g.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.285, 18, 12, 0, Math.PI * 2, 0, 1.5), actorMat(0x2e1a10));
   hair.position.y = 2.97; g.add(hair);
-  cyl(.40, .43, .07, actorMat(0x7a4a22), 0, 3.13, 0, g, 20); // brim
+  cyl(.34, .37, .07, actorMat(0x5a3a1e), 0, 3.13, 0, g, 20); // brim
   cyl(.27, .31, .34, actorMat(0x96602e), 0, 3.3, 0, g, 16);  // crown
   const scarf = box(.38, 1.15, .16, scarfM, .20, 2.2, .44, g);
   scarf.rotation.x = .12;
@@ -131,11 +131,11 @@ function animateMara(mara, t, speed) {
   u.armL.rotation.z = .5 + recoil * .55; // free arm thrown back for balance
   u.frameLanterns.forEach((l, i) => { l.rotation.z = Math.sin(t * 2.6 + i) * .12; });
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
-  u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
-  u.spot.intensity = 7.6 * flicker * (mara.userData.bright === false ? .35 : 1.3);
+  u.glow.intensity = 5.2 * flicker * (mara.userData.bright === false ? .45 : 1.25);
+  u.spot.intensity = 10.5 * flicker * (mara.userData.bright === false ? .35 : 1.3);
   const bright = mara.userData.bright !== false;
-  u.cone.material.uniforms.uOpacity.value = bright ? .70 : .14;
-  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .28 : .06;
+  u.cone.material.uniforms.uOpacity.value = bright ? .26 : .08;
+  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .13 : .04;
   if (u.pool) u.pool.material.opacity = bright ? .15 : .04;
   const wide = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(wide, bright ? 1 : .55, wide);
@@ -150,11 +150,11 @@ function buildMothwife() {
   const dressPale = new THREE.MeshStandardMaterial({ color: 0x3a5c66, roughness: .9 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0x8fa89a, roughness: .7 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
-  const skirt = cyl(.34, .82, 2.9, dress, 0, 1.45, 0, g, 16);
+  const skirt = cyl(.40, 1.02, 2.9, dress, 0, 1.45, 0, g, 16);
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x7a6238, roughness: .95 }), 0, 2.0, -.60, g);
+  const apron = box(.42, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x77603c, roughness: .95 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
   const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
   sash.rotation.z=.55; sash.rotation.x=.08;
@@ -171,24 +171,24 @@ function buildMothwife() {
     new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.52, 18, 14),
-    new THREE.MeshStandardMaterial({ color: 0x4e6258, roughness: .7 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
+    new THREE.MeshStandardMaterial({ color: 0xa8bcae, roughness: .65 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
   // Two small amber eyes — the only part the cone ever catches first.
   [-.12, .12].forEach(x => {
-    const socket = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0x060a0c }));
     socket.scale.set(1.15, 1.5, .45); socket.position.set(x*1.25, 4.90, -.34); g.add(socket);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
-    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.52, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .16, depthWrite: false }));
+    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .22, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10),
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10),
     new THREE.MeshBasicMaterial({ color: 0x0a0406 }));
   mouth.scale.set(1.05, 1.9, .4); mouth.position.set(0, 4.42, -.35); g.add(mouth);
   const mouthLip = new THREE.Mesh(new THREE.TorusGeometry(.085, .018, 6, 14),
@@ -201,7 +201,7 @@ function buildMothwife() {
   curtain2.rotation.z=-.16;
   // Salt tear streaks from both sockets to her chin.
   [-.15,.15].forEach(x=>{
-    const tear=box(.045,.62,.02,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:.75}),x,4.52,-.39,g);
+    const tear=box(.045,.62,.02,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:0}),x,4.52,-.39,g);
     tear.rotation.z=x*.4;
   });
   // Hair strands framing the face + cheek shadow: a person, not a pillar.
@@ -213,7 +213,7 @@ function buildMothwife() {
       strand.rotation.z = side * (.10 + i * .07);
     }
     const cheek = new THREE.Mesh(new THREE.CircleGeometry(.11, 10),
-      new THREE.MeshBasicMaterial({ color: 0x39504c, transparent: true, opacity: .55, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0x39504c, transparent: true, opacity: 0, depthWrite: false }));
     cheek.scale.set(.7, 1.4, 1); cheek.position.set(side * .19, 4.62, -.27);
     cheek.rotation.y = side * .5; g.add(cheek);
   });
@@ -228,7 +228,7 @@ function buildMothwife() {
     }
   });
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .26, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
     const wing = new THREE.Mesh(new THREE.CircleGeometry(.72, 20, 0, Math.PI * 1.15), wingMat);
@@ -237,7 +237,7 @@ function buildMothwife() {
     wing.rotation.set(.1, side * 1.3, side * 2.25);
     g.add(wing); wings.push(wing);
     const spotMark = new THREE.Mesh(new THREE.CircleGeometry(.3, 14),
-      new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }));
     spotMark.position.set(side * 1.55, 3.8, .8); spotMark.rotation.y = side * .85;
     g.add(spotMark);
   });
@@ -268,7 +268,7 @@ function buildMothwife() {
     g.add(crust);
   }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 13, 28, 1.2);
+  const rim = new THREE.PointLight(0x9fe8d8, 6, 24, 1.2);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));

@@ -166,7 +166,7 @@ function buildArcade() {
     hangingLanterns.push({ pivot, phase: i * 1.37 });
     reflectionStreak(x, z + 1.2, 5.5, 0xff9d2e, .07);
     if (i % 3 === 0) {
-      const p = new THREE.PointLight(0xffa63e, 0.30, 16, 1.5);
+      const p = new THREE.PointLight(0xffa63e, 0.62, 18, 1.5);
       p.position.set(x, 6.4, z); scene.add(p);
     }
   }
@@ -231,6 +231,23 @@ function buildArcade() {
     new THREE.MeshBasicMaterial({ color: 0x0a201c, wireframe: true, transparent: true, opacity: .5, side: THREE.DoubleSide }));
   veilNet.position.set(4.35, 5.4, -26.0); veilNet.rotation.y = .35;
   scene.add(veilNet);
+  // v16: drowned shop doorway framing the centre lane — she waits
+  // inside its dark mouth, half in cone light, half withheld.
+  box(.55, 8.6, .8, MAT.woodDark, -1.15, 4.3, -29.6);
+  box(.55, 8.6, .8, MAT.woodDark, 3.55, 4.3, -29.6);
+  box(5.3, .65, .8, MAT.woodDark, 1.2, 8.55, -29.6);
+  box(4.6, 8.2, .25, new THREE.MeshStandardMaterial({ color: 0x02090a, roughness: 1 }), 1.2, 4.1, -30.35);
+  const doorSign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.0),
+    new THREE.MeshBasicMaterial({ map: signTexture('CENTRE LANE', 'SHE WAITS HERE ×3', '#ffd98a', '#2a0d05'), color: 0xa89880 }));
+  doorSign.position.set(1.2, 7.55, -29.15); scene.add(doorSign);
+  // Lived-in shelf wall left foreground: jars, sacks, folded cloth.
+  for (let r = 0; r < 3; r++) {
+    box(3.6, .16, .8, MAT.wood, -6.9, 1.4 + r * 1.55, -24.5);
+    for (let j = 0; j < 5; j++) {
+      const jar = cyl(.20, .26, .62, j % 2 ? MAT.jar : MAT.sack, -8.25 + j * .68, 1.82 + r * 1.55, -24.5, scene, 10);
+      jar.rotation.y = j * .7;
+    }
+  }
   buildRouteRibbons();
   buildSeals(); buildForeground();
   buildRain(); buildSplashes();
@@ -240,12 +257,12 @@ function buildRouteRibbons() {
   // open centre, right stalls. The centre ribbon burns red-amber and
   // carries her salt footprints — she already waits on that lane.
   const lanes = [
-    { x: -4.6, color: 0x2a9d7a, opacity: .34 },
-    { x: 0, color: 0xff5a2a, opacity: .78 },
-    { x: 4.6, color: 0x37c48d, opacity: .42 },
+    { x: -4.6, color: 0x2a9d7a, opacity: .20 },
+    { x: 0, color: 0xff5a2a, opacity: .26 },
+    { x: 4.6, color: 0x37c48d, opacity: .24 },
   ];
   lanes.forEach(lane => {
-    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 150),
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 150),
       new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: lane.opacity, depthWrite: false }));
     ribbon.rotation.x = -Math.PI / 2;
     ribbon.position.set(lane.x, .075, -72);
@@ -284,7 +301,7 @@ function buildRouteRibbons() {
   [-24.5, -31, -38, -88, -95, -102].forEach(z => [-1.35, 1.35].forEach(x => {
     [Math.PI / 4, -Math.PI / 4].forEach(a => {
       const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .20),
-        new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: .92, depthWrite: false }));
+        new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: .55, depthWrite: false }));
       bar.rotation.x = -Math.PI / 2; bar.rotation.z = a;
       bar.position.set(x, .11, z); scene.add(bar);
     });
