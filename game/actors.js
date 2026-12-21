@@ -134,8 +134,8 @@ function animateMara(mara, t, speed) {
   u.glow.intensity = 5.2 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 10.5 * flicker * (mara.userData.bright === false ? .35 : 1.3);
   const bright = mara.userData.bright !== false;
-  u.cone.material.uniforms.uOpacity.value = bright ? .34 : .10;
-  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .18 : .05;
+  u.cone.material.uniforms.uOpacity.value = bright ? .44 : .12;
+  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .26 : .06;
   if (u.pool) u.pool.material.opacity = bright ? .24 : .05;
   const wide = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(wide, bright ? 1 : .55, wide);

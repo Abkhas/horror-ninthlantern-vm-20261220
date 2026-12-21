@@ -386,3 +386,24 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 #learnedRows div{font-size:12px;line-height:1.55;letter-spacing:0;white-space:nowrap}
 #fork button small{color:#bfe9d8}
 #fork button.learned small{color:#ffb84d}
+/* v21 final-pool: ward mini-map, lane decision strip, in-world labels */
+#wardMini{position:absolute;left:18px;top:158px;z-index:5;width:172px;background:rgba(2,10,9,.68);border:1px solid rgba(255,217,138,.45);border-radius:10px;padding:7px 9px 6px;pointer-events:none}
+#wardMini h3{font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;letter-spacing:1.1px;color:#ffd98a;margin:0 0 5px}
+#wardCells{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#wardCells i{display:block;height:9px;border-radius:2px;background:rgba(120,160,140,.16);font-style:normal;font-size:8px;line-height:9px;text-align:center;color:#fff}
+#wardCells i.seen{background:rgba(255,184,77,.55)}
+#wardCells i.hot{background:rgba(255,59,31,.85)}
+#wardCells i.here{background:#2a9d7a;color:#04100f}
+#wardMini span{display:block;margin-top:4px;font-family:Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1px;color:#bfe9d8}
+#laneStrip{position:absolute;left:18px;bottom:158px;z-index:5;display:flex;gap:6px;pointer-events:none}
+#laneStrip span{font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:.8px;color:#bfe9d8;background:rgba(2,10,9,.72);border:1px solid rgba(191,233,216,.4);border-radius:7px;padding:4px 9px;white-space:nowrap}
+#laneStrip span.hot{color:#fff3d6;background:rgba(74,18,6,.9);border-color:#ff5a2a}
+#laneStrip span.go{color:#04100f;background:#ffd98a;border-color:#ffd98a}
+#kitLine{font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:1px;color:#ff9d5c;margin-top:3px}
+#wickLabel,#saltLabel{position:absolute;z-index:6;transform:translate(-50%,-130%);font-family:Arial,sans-serif;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#04100f;background:#ffb84d;border-radius:7px;padding:3px 9px;white-space:nowrap;pointer-events:none;display:none}
+#saltLabel{background:#f3ead2}
+/* v21 r2: ward transposed 12 rooms across x 3 lanes down */
+#wardMini{width:216px;top:152px}
+#wardCells{grid-template-columns:repeat(12,1fr)}
+#wardCells i{height:11px;line-height:11px;background:rgba(120,160,140,.28)}
+#scale{font-size:11.5px;white-space:nowrap}

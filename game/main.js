@@ -8,7 +8,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.28;
+renderer.toneMappingExposure = 1.36;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x010504);
 scene.fog = new THREE.FogExp2(0x010604, 0.021);
@@ -18,12 +18,35 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x4a5a42, 0x0a120c, .34));
+scene.add(new THREE.HemisphereLight(0x5a7a62, 0x0a120c, .44));
 const moon = new THREE.DirectionalLight(0x8fd8c8, .05);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
-const mara = buildMara(); mara.scale.setScalar(1.34); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.88); scene.add(moth);
+const mara = buildMara(); mara.scale.setScalar(1.44); scene.add(mara);
+const moth = buildMothwife(); moth.scale.setScalar(2.02); scene.add(moth);
+// v21 dynamic in-world proof meshes, positioned from systems state:
+// the burning decoy wick and the poured salt line, wherever they lie.
+const decoyMesh = new THREE.Group();
+{
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(.5,.65,.24,10),
+    new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: .8 }));
+  dish.position.y = .16; decoyMesh.add(dish);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(.48,1.9,10),
+    new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .96 }));
+  flame.position.y = 1.28; decoyMesh.add(flame); decoyMesh.userData.flame = flame;
+  const core = new THREE.Mesh(new THREE.ConeGeometry(.19,.95,8),
+    new THREE.MeshBasicMaterial({ color: 0xfff3d6 }));
+  core.position.y = .88; decoyMesh.add(core);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.7,20),
+    new THREE.MeshBasicMaterial({ color: 0xff9d3e, transparent: true, opacity: .34, depthWrite: false }));
+  pool.rotation.x = -Math.PI/2; pool.position.y = .12; decoyMesh.add(pool);
+  const light = new THREE.PointLight(0xff9d3e, 9, 13, 1.4);
+  light.position.y = 1.3; decoyMesh.add(light);
+  decoyMesh.visible = false; scene.add(decoyMesh);
+}
+const saltMesh = new THREE.Mesh(new THREE.BoxGeometry(4.4,.09,.42),
+  new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .96 }));
+saltMesh.visible = false; scene.add(saltMesh);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -72,7 +95,7 @@ function applyFork(which) {
     else toast('NOT ENOUGH OIL — OR ALREADY FITTED');
     toggleRefits(false); updateHUD(); return;
   }
-  chooseFork(state, which);
+  chooseFork(state, which, player);
   state.forkTimer = 4;
   toast(which === 1 ? '−40 OIL · EXIT DOOR LIT · SHE KNOWS'
     : which === 2 ? 'DIM · SHE LOSES YOUR ROUTE · WATER RISES'
@@ -328,6 +351,31 @@ function updateHUD() {
       (state.brightRouteRepeats[safest.id] === 0 ? ' UNSEEN' : ' LEAST KNOWN') +
       ' — SHE GUARDS ' + wait.routeId.toUpperCase() + ' ▲ SALTED CORNERS'
     : 'MOVE NEXT: VARY THE LANE — NO PATTERN LOCKED YET';
+  // v21: ward mini-map — every room-lane cell she has seen Mara take,
+  // guarded cells crossed red, Mara's own cell lit. Same memory the
+  // full [M] ward map plots, small enough to read while wading.
+  const ward = document.getElementById('wardCells');
+  if (ward) {
+    ward.innerHTML = ['left','centre','right'].map(lane => ROOMS.map((r, i) => {
+      const n = (state.roomLaneRepeats[i] || {})[lane] || 0;
+      const here = state.room === i && routeForX(player.x).id === lane;
+      const cls = here ? 'here' : n >= 3 ? 'hot' : n >= 1 ? 'seen' : '';
+      return '<i class="' + cls + '">' + (n >= 3 ? '✗' : here ? '●' : '') + '</i>';
+    }).join('')).join('');
+  }
+  const laneStrip = document.getElementById('laneStrip');
+  if (laneStrip) {
+    const counts = ROUTES.map(r => ({ id: r.id, n: state.brightRouteRepeats[r.id] }));
+    const safestId = counts.slice().sort((a, b) => a.n - b.n)[0].id;
+    laneStrip.innerHTML = counts.map(c => {
+      const guarded = wait.routeId === c.id;
+      return '<span class="' + (guarded ? 'hot' : c.id === safestId ? 'go' : '') + '">' +
+        c.id.toUpperCase() + ' ×' + Math.round(c.n) + (guarded ? ' ✗ SHE WAITS' : c.id === safestId ? ' UNSEEN → GO' : '') + '</span>';
+    }).join('');
+  }
+  const kit = document.getElementById('kitLine');
+  if (kit) kit.textContent = 'SALT ×' + state.saltPouches + ' POUCHES · BELL ' +
+    (bellKnown(state) ? 'LEARNED ✗' : 'READY') + ' · PULSE ' + heartRate(state);
   mara.userData.menace = state.mothLearn;
   mara.userData.refits = state.refitsOwned;
 }
@@ -354,6 +402,12 @@ function stageShot(n) {
     state.roomLaneRepeats[0].centre = 2; state.roomLaneRepeats[1].centre = 3;
     state.roomLaneRepeats[1].left = 1; state.roomLaneRepeats[2].centre = 3;
     state.roomLaneRepeats[2].left = 1;
+    // The wick she already learned still burns in the open centre she
+    // guards — she ignores the bait and hunts the thrower instead.
+    state.decoy = { x: -2.7, z: -24.1, timer: 11, known: true };
+    state.saltTimer = 2;
+    state.saltLine = { x: 0.5, z: -23.4, timer: 2, known: false };
+    state.mothDistance = 6.8;
   } else if (n === '2') { // death: she stepped out of the cone edge
     player.x = -1.2; player.z = -84; mothPos.x = 1.1; mothPos.z = -88.8; state.room = 7;
     state.oil = 18; state.breath = 12; state.bright = true; state.mothLearn = .96;
@@ -478,6 +532,35 @@ function frame() {
     flankEl.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
     flankEl.textContent = 'HALF-SEEN · ' + dist.toFixed(1) + ' m';
   } else flankEl.style.display = 'none';
+  // In-world labels over the real decoy / salt-line state: what the
+  // trick is doing now that she has learned it, where it lies.
+  const place = (id, x, y, z, text, show) => {
+    const el = document.getElementById(id);
+    if (!show) { el.style.display = 'none'; return; }
+    const v = new THREE.Vector3(x, y, z).project(camera);
+    el.style.display = 'block';
+    el.style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
+    el.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
+    el.textContent = text;
+  };
+  if (state.decoy && state.decoy.timer > 0) {
+    decoyMesh.visible = true;
+    decoyMesh.position.set(state.decoy.x, 0, state.decoy.z);
+    const f = .9 + Math.sin(t * 11) * .13;
+    decoyMesh.userData.flame.scale.set(f, 1.12 - f * .18, f);
+  } else decoyMesh.visible = false;
+  if (state.saltLine && state.saltTimer > 0) {
+    saltMesh.visible = true;
+    saltMesh.position.set(state.saltLine.x, .1, state.saltLine.z);
+  } else saltMesh.visible = false;
+  place('wickLabel', state.decoy ? state.decoy.x : 0, 2.1, state.decoy ? state.decoy.z : 0,
+    state.decoy && state.decoy.known
+      ? 'YOUR WICK · SHE IGNORES IT — ' + Math.ceil(state.decoy.timer) + 's'
+      : 'YOUR WICK · SHE COMES FOR IT',
+    state.mode === 'play' && state.decoy && state.decoy.timer > 0);
+  place('saltLabel', state.saltLine ? state.saltLine.x : 0, -.55, state.saltLine ? state.saltLine.z : 0,
+    'SALT LINE · HOLDS HER ' + Math.ceil(state.saltTimer) + 's',
+    state.mode === 'play' && state.saltLine && state.saltTimer > 0);
   renderer.render(scene, camera);
 }
 frame();

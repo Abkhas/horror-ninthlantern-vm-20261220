@@ -99,6 +99,10 @@ function newState() {
     // them, exactly like the thrown wick — vary the trick or lose it.
     saltPouches: 3, saltUses: 0, bellUses: 0, saltTimer: 0, bellTimer: 0,
     forkTimer: 4,
+    // v21 in-world proof state: the thrown decoy wick and the poured
+    // salt line exist at real lane positions with real timers — the
+    // cover labels read these, and both decay exactly as she learns.
+    decoy: null, saltLine: null,
   };
 }
 function routeForX(x) {
@@ -282,6 +286,7 @@ function tickSystems(s, dt, input) {
     s.mothLearn = Math.max(0, s.mothLearn - (0.045 + (s.bright ? 0 : 0.015)) * form.forget * dt);
   }
   if (s.saltTimer > 0) s.saltTimer = Math.max(0, s.saltTimer - dt);
+  if (s.decoy && s.decoy.timer > 0) s.decoy.timer = Math.max(0, s.decoy.timer - dt);
   if (s.bellTimer > 0) s.bellTimer = Math.max(0, s.bellTimer - dt);
   let mothSpeed = 0.55 + form.speed + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
   if (onPredicted) mothSpeed += (s.bright ? 0.55 : 0.3) * intercept.confidence;
@@ -311,10 +316,10 @@ function tickSystems(s, dt, input) {
   if (s.tideSeconds <= 0) { s.mode = 'death'; s.deathCause = 'THE TIDE BELL RANG OVER A DARK ARCADE'; }
   return s;
 }
-function chooseFork(s, which) {
+function chooseFork(s, which, from) {
   ensureMothMemory(s);
-  if (which === 3) return throwWick(s);
-  if (which === 4) return saltThreshold(s);
+  if (which === 3) return throwWick(s, from);
+  if (which === 4) return saltThreshold(s, from);
   if (which === 5) return ringDryBell(s);
   if (which === 1) {
     s.habits.bright += 1; s.lastChoice = 'BURNED BRIGHT DOWN THE ' + s.route.toUpperCase();
@@ -357,7 +362,7 @@ function lightNinth(s) {
 // throw sends her to investigate; the second buys half as much; from the
 // third she has learned it — she ignores the decoy and the throw itself
 // tells her where Mara stands. Every trick in this game decays like this.
-function throwWick(s) {
+function throwWick(s, from) {
   ensureMothMemory(s);
   const cost = (s.refitsOwned || []).includes('long-wick') ? 10 : 18;
   if (s.oil < cost) { s.lastChoice = 'NO OIL FOR A WICK'; return s; }
@@ -373,6 +378,11 @@ function throwWick(s) {
     s.mothDistance += gain;
     s.mothLearn = Math.max(0, s.mothLearn - 0.12);
   }
+  // The decoy lands in the lane Mara is NOT standing in, ahead of her,
+  // and burns for 11s whether she comes for it or has learned to ignore
+  // it — the label over it in the flood reads this timer.
+  const fx = from ? from.x : -4.3, fz = from ? from.z : -20;
+  s.decoy = { x: fx < 0 ? 0.2 : -4.4, z: fz - 6.2, timer: 11, known };
   s.forkPending = false;
   return s;
 }
@@ -424,7 +434,7 @@ function advanceTide(s) {
 // first line holds the Saltwife at its edge for 4s; the second, 2s;
 // from the third she steps over salt she has already read, and the
 // pour tells her which lane Mara is fleeing down.
-function saltThreshold(s) {
+function saltThreshold(s, from) {
   ensureMothMemory(s);
   if (s.saltPouches <= 0) { s.lastChoice = 'NO SALT LEFT IN THE POUCH'; return s; }
   s.saltPouches -= 1; s.saltUses += 1;
@@ -437,6 +447,10 @@ function saltThreshold(s) {
     s.mothDistance += s.saltUses === 1 ? 3 : 1.5;
     s.lastChoice = 'SALT ACROSS THE LANE — SHE STOPS AT THE LINE';
   }
+  // The poured line lies across Mara's own lane at her feet; while its
+  // timer runs she stops at its edge, then steps over salt she knows.
+  const fx = from ? from.x : 0, fz = from ? from.z : -24;
+  s.saltLine = { x: fx, z: fz - 1.6, timer: s.saltTimer, known: s.saltUses >= 3 };
   s.forkPending = false;
   return s;
 }
@@ -487,6 +501,12 @@ function learnedConsequences(s) {
   if (s.habits.run >= 2) rows.push('RUN ×' + Math.floor(s.habits.run) + ' → HEARS SPLASHES');
   if (!rows.length) rows.push('NOTHING LEARNED YET — VARY EVERYTHING');
   return rows.slice(0, 3);
+}
+// Mara's pulse, read off breath and how close the Saltwife stands:
+// calm wading in the dark, hammering when she waits on your lane.
+function heartRate(s) {
+  const close = Math.max(0, 14 - (s.mothDistance || 14)) * 3.2;
+  return Math.round(64 + (100 - s.breath) * .38 + close + (s.bright ? 9 : 0));
 }
 function fmtClock(sec) {
   const m = Math.floor(sec / 60), ss = Math.floor(sec % 60);
