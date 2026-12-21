@@ -8,22 +8,22 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.58;
+renderer.toneMappingExposure = 1.14;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x03100e);
-scene.fog = new THREE.FogExp2(0x030f0d, 0.017);
+scene.background = new THREE.Color(0x010504);
+scene.fog = new THREE.FogExp2(0x010604, 0.030);
 const camera = new THREE.PerspectiveCamera(58, 1, .1, 220);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .8));
-const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
+scene.add(new THREE.HemisphereLight(0x33584a, 0x07120e, .36));
+const moon = new THREE.DirectionalLight(0x8fd8c8, .14);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.52); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.98); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.62); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -243,7 +243,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -5.1; player.z = -22.4; mothPos.x = 0.8; mothPos.z = -26.2; state.room = 2;
+    player.x = -5.1; player.z = -22.4; mothPos.x = 1.0; mothPos.z = -28.6; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.

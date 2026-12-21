@@ -67,7 +67,7 @@ function buildMara() {
   // Lantern light: point glow + the visible cone she walks inside.
   const glow = new THREE.PointLight(0xffa63e, 3.6, 27, 1.35);
   glow.position.copy(lantern.position); g.add(glow);
-  const spot = new THREE.SpotLight(0xffc46b, 3.4, 34, .62, .55, 1.1);
+  const spot = new THREE.SpotLight(0xffc46b, 5.2, 38, .58, .65, 1.1);
   spot.position.copy(lantern.position);
   spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
   g.add(spot); g.add(spot.target);
@@ -108,7 +108,7 @@ function animateMara(mara, t, speed) {
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .05 : .34;
+  u.cone.material.opacity = mara.userData.bright === false ? .05 : .52;
   u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
   (u.ripples || []).forEach((ring, i) => {
