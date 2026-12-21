@@ -8,18 +8,18 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.34;
+renderer.toneMappingExposure = 1.22; // v23 cold/dark mood (kiencx leg: warmth/fully-seen complaint)
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x010504);
-scene.fog = new THREE.FogExp2(0x010604, 0.021);
+scene.fog = new THREE.FogExp2(0x01070a, 0.025); // v23 denser cold fog: she is half-seen, not fully lit
 const camera = new THREE.PerspectiveCamera(58, 1, .1, 220);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x55705c, 0x0a120c, .42));
-const moon = new THREE.DirectionalLight(0x8fd8c8, .05);
+scene.add(new THREE.HemisphereLight(0x3d5a66, 0x050a0c, .30));
+const moon = new THREE.DirectionalLight(0x6fb8cc, .04);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.42); scene.add(mara);
