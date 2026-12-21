@@ -94,6 +94,11 @@ function newState() {
     roomLaneSeconds: ROOMS.map(() => ({ left: 0, centre: 0, right: 0 })),
     roomsCrossed: [], wardUsed: false, tideBellUsed: false,
     lastChoice: 'BURNED BRIGHT DOWN THE CENTRE', bellUsedRoom: -1,
+    // Counter-tools beyond the fork: salt pouches for a threshold line
+    // and the dry bell she can be lured by. Both decay as she learns
+    // them, exactly like the thrown wick — vary the trick or lose it.
+    saltPouches: 3, saltUses: 0, bellUses: 0, saltTimer: 0, bellTimer: 0,
+    forkTimer: 4,
   };
 }
 function routeForX(x) {
@@ -122,6 +127,7 @@ function ensureMothMemory(s) {
     s.roomLaneRepeats = ROOMS.map(() => ({ left: 0, centre: 0, right: 0 }));
   if (!Array.isArray(s.roomLaneSeconds) || s.roomLaneSeconds.length !== ROOMS.length)
     s.roomLaneSeconds = ROOMS.map(() => ({ left: 0, centre: 0, right: 0 }));
+  if (s.saltPouches === undefined) { s.saltPouches = 3; s.saltUses = 0; s.bellUses = 0; s.saltTimer = 0; s.bellTimer = 0; s.forkTimer = 4; }
   if (s.lastBrightRoute === undefined) s.lastBrightRoute = null;
   if (!(s.brightRouteStreak >= 0)) s.brightRouteStreak = 0;
   return s;
@@ -275,10 +281,16 @@ function tickSystems(s, dt, input) {
   } else {
     s.mothLearn = Math.max(0, s.mothLearn - (0.045 + (s.bright ? 0 : 0.015)) * form.forget * dt);
   }
+  if (s.saltTimer > 0) s.saltTimer = Math.max(0, s.saltTimer - dt);
+  if (s.bellTimer > 0) s.bellTimer = Math.max(0, s.bellTimer - dt);
   let mothSpeed = 0.55 + form.speed + s.mothLearn * 1.5 + (s.bright ? 0.35 : -0.3);
   if (onPredicted) mothSpeed += (s.bright ? 0.55 : 0.3) * intercept.confidence;
   else if (wrongFooted) mothSpeed -= (s.bright ? 0.45 : 0.3) * intercept.confidence;
-  mothSpeed = Math.max(0.08, mothSpeed);
+  // A fresh salt threshold holds her at the line; a rung dry bell pulls
+  // her off Mara's lane entirely. Both stop working once learned.
+  if (s.saltTimer > 0) mothSpeed = Math.min(mothSpeed, 0.05);
+  if (s.bellTimer > 0) mothSpeed -= 2.3;
+  mothSpeed = Math.max(s.bellTimer > 0 ? -1.2 : 0.08, mothSpeed);
   s.mothDistance = Math.max(0, s.mothDistance - mothSpeed * dt + (input.moving ? 1.9 * dt * route.speed : 0));
   // BRINE ROPE refit: once a room, dragged salt freezes her at 3m.
   if ((s.refitsOwned || []).includes('bell-rope') && s.mothDistance < 3 && s.bellUsedRoom !== s.room) {
@@ -302,6 +314,8 @@ function tickSystems(s, dt, input) {
 function chooseFork(s, which) {
   ensureMothMemory(s);
   if (which === 3) return throwWick(s);
+  if (which === 4) return saltThreshold(s);
+  if (which === 5) return ringDryBell(s);
   if (which === 1) {
     s.habits.bright += 1; s.lastChoice = 'BURNED BRIGHT DOWN THE ' + s.route.toUpperCase();
     // Burning bright at a fork is a deliberate, readable choice of lane:
@@ -405,6 +419,73 @@ function advanceTide(s) {
   s.tideSeconds = Math.max(80, 190 - s.tide * 12);
   s.mothDistance = 16; s.bellUsedRoom = -1;
   return s;
+}
+// SALT THRESHOLD (4): pour a pouch across the lane behind Mara. The
+// first line holds the Saltwife at its edge for 4s; the second, 2s;
+// from the third she steps over salt she has already read, and the
+// pour tells her which lane Mara is fleeing down.
+function saltThreshold(s) {
+  ensureMothMemory(s);
+  if (s.saltPouches <= 0) { s.lastChoice = 'NO SALT LEFT IN THE POUCH'; return s; }
+  s.saltPouches -= 1; s.saltUses += 1;
+  if (s.saltUses >= 3) {
+    s.lastChoice = 'SHE STEPPED OVER SALT SHE KNEW';
+    s.mothLearn = Math.min(1, s.mothLearn + 0.12);
+    s.mothDistance = Math.max(0.8, s.mothDistance - 1.5);
+  } else {
+    s.saltTimer = s.saltUses === 1 ? 4 : 2;
+    s.mothDistance += s.saltUses === 1 ? 3 : 1.5;
+    s.lastChoice = 'SALT ACROSS THE LANE — SHE STOPS AT THE LINE';
+  }
+  s.forkPending = false;
+  return s;
+}
+function saltKnown(s) { return (s.saltUses || 0) >= 2; }
+// RING DRY BELL (5): the room bell lures her off the lane toward the
+// sound, paid in tide seconds. Twice she comes; the third ring she
+// hunts the ringer instead — the bell becomes a beacon on Mara.
+function ringDryBell(s) {
+  ensureMothMemory(s);
+  s.tideSeconds = Math.max(0, s.tideSeconds - 8); s.bellUses += 1;
+  if (s.bellUses >= 3) {
+    s.lastChoice = 'SHE HUNTED THE RINGER, NOT THE BELL';
+    s.mothLearn = Math.min(1, s.mothLearn + 0.14);
+    s.mothDistance = Math.max(0.8, s.mothDistance - 2);
+  } else {
+    s.bellTimer = s.bellUses === 1 ? 5 : 3;
+    s.mothDistance += s.bellUses === 1 ? 6 : 3;
+    s.mothLearn = Math.max(0, s.mothLearn - 0.08);
+    s.lastChoice = 'THE DRY BELL DREW HER OFF YOUR LANE';
+  }
+  s.forkPending = false;
+  return s;
+}
+function bellKnown(s) { return (s.bellUses || 0) >= 2; }
+// Her escalation, named: the more habits awake, the less she waits at
+// the cone edge and the more she is simply already where Mara will be.
+function saltwifeStage(s) {
+  const kept = habitsKept(s);
+  if (kept >= 12 || s.mothLearn >= 0.93) return { n: 4, name: 'ROUTE-PROPHET' };
+  if (kept >= 6 || s.mothLearn >= 0.75) return { n: 3, name: 'KNOWS HABITS' };
+  if (kept >= 3 || s.mothLearn >= 0.5) return { n: 2, name: 'LANE-KEEPER' };
+  return { n: 1, name: 'CONE-EDGE WIFE' };
+}
+// What she has learned, as consequences Mara must play around — read
+// off the same counters the AI moves on, never decoration.
+function learnedConsequences(s) {
+  ensureMothMemory(s);
+  const wait = mothIntercept(s);
+  const rows = [];
+  if (wait.routeId) rows.push(wait.routeId.toUpperCase() + ' LANE ×' + wait.repeats + ' → WAITS THERE, SALTED CORNERS');
+  if (s.habits.wick >= 2) rows.push('THROWN WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS THE THROWER');
+  else if (s.habits.wick >= 1) rows.push('THROWN WICK ×1 → ONE MORE AND SHE KNOWS');
+  if (s.habits.bright >= 2) rows.push('BURN BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS YOUR LIGHT');
+  if ((s.saltUses || 0) >= 2) rows.push('SALT LINE ×' + s.saltUses + ' → STEPS OVER IT');
+  else if ((s.saltUses || 0) === 1) rows.push('SALT LINE ×1 → HOLDS HER 2s NEXT TIME');
+  if ((s.bellUses || 0) >= 2) rows.push('DRY BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
+  if (s.habits.run >= 2) rows.push('RUNNING ×' + Math.floor(s.habits.run) + ' → LISTENS FOR SPLASHES');
+  if (!rows.length) rows.push('NOTHING LEARNED YET — VARY EVERYTHING');
+  return rows.slice(0, 3);
 }
 function fmtClock(sec) {
   const m = Math.floor(sec / 60), ss = Math.floor(sec % 60);

@@ -219,6 +219,16 @@ function buildArcade() {
   box(.5, 8.2, .6, MAT.woodDark, 3, 4.1, roomZ - 9.4);
   box(6.6, .6, .6, MAT.woodDark, 0, 8.2, roomZ - 9.4);
   reflectionStreak(0, roomZ - 6, 8, 0xffe3ae, .3);
+  // Half-seen staging: a drowned stall post + hanging net stand between
+  // the crossing and the centre lane, so she is read through/around
+  // them — one eye and the reaching hand in the cone, the rest withheld.
+  const post = box(1.55, 9.5, .9, MAT.woodDark, 1.95, 4.75, -26.4);
+  post.rotation.y = .18;
+  box(2.6, .35, .5, MAT.woodDark, 1.2, 8.6, -26.4).rotation.z = -.06;
+  const veilNet = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.6, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x0a201c, wireframe: true, transparent: true, opacity: .5, side: THREE.DoubleSide }));
+  veilNet.position.set(1.35, 5.4, -26.0); veilNet.rotation.y = .35;
+  scene.add(veilNet);
   buildRouteRibbons();
   buildSeals(); buildForeground();
   buildRain(); buildSplashes();
@@ -265,6 +275,17 @@ function buildRouteRibbons() {
       bar.position.set(x, .11, z); scene.add(bar);
     });
   }));
+  // Her flank path in the flood: amber salt dots arc from the ignored
+  // decoy wick toward where Mara threw it — she no longer goes to the
+  // bait, she goes to the thrower. The mechanic, drawn in the water.
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(.27, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .95, depthWrite: false }));
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.set(-3.6 + t * 3.4, .13, -30.5 + Math.sin(t * Math.PI) * 2.4 + t * 1.6);
+    scene.add(dot);
+  }
   // Thrown decoy wicks still burning in the left lane — bait she has
   // already learned to ignore, left alight as proof of the trick.
   [[-3.4, -26.5], [-3.6, -95]].forEach(([x, z]) => {

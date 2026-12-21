@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.32); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.70); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.82); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -35,6 +35,8 @@ addEventListener('keydown', e => {
   if (e.key === '1') applyFork(1);
   if (e.key === '2') applyFork(2);
   if (e.key === '3') applyFork(3);
+  if (e.key === '4') applyFork(4);
+  if (e.key === '5') applyFork(5);
   if (e.key.toLowerCase() === 'b') toggleRefits();
   if (e.key.toLowerCase() === 'f') {
     state.bright = !state.bright;
@@ -54,6 +56,8 @@ addEventListener('mousemove', e => {
 document.getElementById('opt1').onclick = () => applyFork(1);
 document.getElementById('opt2').onclick = () => applyFork(2);
 document.getElementById('opt3').onclick = () => applyFork(3);
+document.getElementById('opt4').onclick = () => applyFork(4);
+document.getElementById('opt5').onclick = () => applyFork(5);
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.opacity = 1; toastTimer = 2.6;
@@ -68,10 +72,13 @@ function applyFork(which) {
     toggleRefits(false); updateHUD(); return;
   }
   chooseFork(state, which);
+  state.forkTimer = 4;
   toast(which === 1 ? '−40 OIL · EXIT DOOR LIT · SHE KNOWS'
     : which === 2 ? 'DIM · SHE LOSES YOUR ROUTE · WATER RISES'
-    : wickKnown(state) ? '−18 OIL · SHE IGNORED THE WICK — SHE LEARNED IT'
-    : '−18 OIL · SHE WENT FOR THE WICK');
+    : which === 3 ? (wickKnown(state) ? '−18 OIL · SHE IGNORED THE WICK — SHE LEARNED IT'
+    : '−18 OIL · SHE WENT FOR THE WICK')
+    : which === 4 ? state.lastChoice
+    : state.lastChoice);
   updateHUD();
 }
 // Stall-bench refits (B): the three fork cards become the next three
@@ -87,7 +94,7 @@ function toggleRefits(force) {
       document.getElementById('opt' + (i + 1)).classList.remove('learned');
     });
   } else {
-    title.textContent = "WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE";
+    title.textContent = "YOUR MOVE — WATER AT YOUR KNEES, SHE IS AT THE CONE'S EDGE";
     document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<small>SEE THE DOOR · −40 OIL · SHE SEES YOU</small>';
     document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<small>SHE LOSES YOU · WATER RISES · BREATH −15</small>';
     document.querySelector('#opt3 span').innerHTML = wickKnown(state)
@@ -119,7 +126,8 @@ function restart() {
   const keep = { habits: state.habits, medals: state.medals, refitsOwned: state.refitsOwned,
     tide: state.mode === 'escape' ? Math.min(TIDES, state.tide + 1) : state.tide,
     brightRouteSeconds: state.brightRouteSeconds, brightRouteRepeats: state.brightRouteRepeats,
-    roomLaneRepeats: state.roomLaneRepeats, roomLaneSeconds: state.roomLaneSeconds };
+    roomLaneRepeats: state.roomLaneRepeats, roomLaneSeconds: state.roomLaneSeconds,
+    saltUses: state.saltUses, bellUses: state.bellUses };
   state = Object.assign(newState(), keep);
   state.tideSeconds = Math.max(80, 190 - state.tide * 12);
   lastMothShift = 'cone-edge';
@@ -185,19 +193,28 @@ function updateHUD() {
     el.querySelector('b').textContent = '×' + reps +
       (wait.routeId === r.id ? ' ▲ WAITS HERE' : reps === 0 ? ' UNSEEN' : '');
   });
-  const h = state.habits;
-  const learned = (n) => n >= 2 ? ' LEARNED' : '';
-  document.getElementById('habits').textContent =
-    habitsKept(state) + '/40 HABITS · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
-    ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
-    ' · RUN ×' + Math.floor(h.run) + learned(h.run);
+  document.getElementById('habits').textContent = habitsKept(state) + '/40 HABITS';
+  document.getElementById('learnedRows').innerHTML =
+    learnedConsequences(state).map(r => '<div>▸ ' + r + '</div>').join('');
+  const stage = saltwifeStage(state);
+  document.getElementById('stage').textContent =
+    'STAGE ' + stage.n + ' · ' + stage.name;
+  document.querySelector('#opt4 span').innerHTML = saltKnown(state)
+    ? '<em>SALT THRESHOLD</em><small>SHE STEPS OVER IT · ' + state.saltPouches + ' POUCHES LEFT</small>'
+    : 'SALT THRESHOLD<small>−1 POUCH · HOLDS HER AT THE LINE ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';
+  document.getElementById('opt4').classList.toggle('learned', saltKnown(state));
+  document.querySelector('#opt5 span').innerHTML = bellKnown(state)
+    ? '<em>RING DRY BELL</em><small>−8s TIDE — SHE HUNTS THE RINGER</small>'
+    : 'RING DRY BELL<small>−8s TIDE · LURES HER OFF YOUR LANE</small>';
+  document.getElementById('opt5').classList.toggle('learned', bellKnown(state));
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
     ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
   if (!refitMode) document.getElementById('forkTitle').textContent =
-    wait.routeId ? 'WATER AT YOUR KNEES — SHE WAITS ' + wait.label
-      : "WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE";
+    'YOUR MOVE · NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's — ' +
+    (wait.routeId ? 'SHE WAITS ' + wait.label
+      : "SHE IS AT THE CONE'S EDGE");
   // Move-next hint, read off the same lane memory she moves on: the
   // least-repeated lane is the one she is not guarding — yet.
   const safest = ROUTES.slice().sort((a, b) =>
@@ -215,6 +232,7 @@ const shot = new URLSearchParams(location.search).get('shot');
 function stageShot(n) {
   // Every staged shot is a real reachable state: same systems, same HUD.
   state.tide = 3; state.sealsLit = 2; state.habits = { bright: 3, dim: 1, wick: 2, run: 2 };
+  state.saltPouches = 2; state.saltUses = 1; state.bellUses = 0; state.forkTimer = 3.4;
   state.medals = ['T1 R1 UNSEEN', 'T1 R2 VARIED ROUTE', 'T2 R1 UNSEEN', 'T2 R3 DARK CROSSING', 'T3 R1 VARIED ROUTE', 'T3 R2 UNSEEN'];
   state.roomLaneRepeats[0].centre = 2; state.roomLaneRepeats[1].centre = 3;
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
@@ -290,6 +308,11 @@ function frame() {
     player.speed = (mx || mz) ? (running ? 1 : .55) : 0;
     if (mx || mz) player.heading = Math.atan2(mx, -mz) * .5;
     tickSystems(state, dt, { x: player.x, z: player.z, moving: !!(mx || mz), running });
+    state.forkTimer -= dt;
+    if (state.forkTimer <= 0) {
+      state.forkTimer = 4; state.mothDistance = Math.max(0.8, state.mothDistance - 2);
+      toast('YOU HESITATED — SHE CLOSED THE DISTANCE');
+    }
     // Mothwife AI: with no locked lane she drifts to the cone edge ahead
     // (and overshoots into the stalls when Mara goes dark). Once bright
     // repeats lock a prediction she abandons the cone edge and shifts to
@@ -338,6 +361,19 @@ function frame() {
   if (!shot) { camX += mouseYaw * 4; camY += mousePitch * 2.4; lookX += mouseYaw * 7; }
   camera.position.lerp(new THREE.Vector3(camX, camY, camZ), shot ? 1 : .08);
   camera.lookAt(lookX, lookY, lookZ);
+  // In-world flank readout, projected from her actual position: the
+  // distance and the behaviour the thrown wick taught her, where she is.
+  const flankEl = document.getElementById('flank');
+  const dist = Math.hypot(player.x - mothPos.x, player.z - mothPos.z);
+  if (state.mode === 'play' && dist < 17) {
+    const v = new THREE.Vector3(mothPos.x - 1.6, 2.0, mothPos.z).project(camera);
+    flankEl.style.display = 'block';
+    flankEl.style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
+    flankEl.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
+    flankEl.textContent = 'HALF-SEEN · ' +
+      (wickKnown(state) ? 'FLANKS THROWER' : 'AT THE CONE EDGE') +
+      ' · ' + dist.toFixed(1) + ' m';
+  } else flankEl.style.display = 'none';
   renderer.render(scene, camera);
 }
 frame();
