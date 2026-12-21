@@ -185,7 +185,7 @@ function buildMothwife() {
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
     const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .10, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .20, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10),
@@ -201,7 +201,7 @@ function buildMothwife() {
   curtain2.rotation.z=-.16;
   // Salt tear streaks from both sockets to her chin.
   [-.15,.15].forEach(x=>{
-    const tear=box(.045,.62,.02,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:0}),x,4.52,-.39,g);
+    const tear=box(.045,.62,.02,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:.55}),x,4.52,-.39,g);
     tear.rotation.z=x*.4;
   });
   // Hair strands framing the face + cheek shadow: a person, not a pillar.
@@ -213,7 +213,7 @@ function buildMothwife() {
       strand.rotation.z = side * (.10 + i * .07);
     }
     const cheek = new THREE.Mesh(new THREE.CircleGeometry(.11, 10),
-      new THREE.MeshBasicMaterial({ color: 0x39504c, transparent: true, opacity: 0, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0x39504c, transparent: true, opacity: .35, depthWrite: false }));
     cheek.scale.set(.7, 1.4, 1); cheek.position.set(side * .19, 4.62, -.27);
     cheek.rotation.y = side * .5; g.add(cheek);
   });
@@ -228,7 +228,7 @@ function buildMothwife() {
     }
   });
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .20, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .30, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
     const wing = new THREE.Mesh(new THREE.CircleGeometry(.72, 20, 0, Math.PI * 1.15), wingMat);

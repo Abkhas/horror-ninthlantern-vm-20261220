@@ -380,3 +380,9 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 #fork button.learned{border:2px solid #ff5a2a;background:rgba(46,14,6,.92)}
 #fork button.learned small{font-size:12px;letter-spacing:1.2px;color:#ffb84d}
 .planCell.here{color:#04100f;background:#37c48d;border-color:#37c48d}
+
+/* v20: depth/controls proof — form progression pill back, counterplay rows fit */
+#top span#formPill{display:inline-block;margin-top:7px;font-size:11px;font-weight:900;letter-spacing:1.2px;color:#04100f;background:linear-gradient(90deg,#ff8a2a,#ffd98a);border-radius:6px;padding:4px 10px}
+#learnedRows div{font-size:12px;line-height:1.55;letter-spacing:0;white-space:nowrap}
+#fork button small{color:#bfe9d8}
+#fork button.learned small{color:#ffb84d}

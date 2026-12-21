@@ -289,11 +289,11 @@ function updateHUD() {
     'TIDE ' + state.tide + '/9 · FORM ' + stage.n + ' ' + stage.name;
   document.querySelector('#opt4 span').innerHTML = saltKnown(state)
     ? '<em>SALT LINE</em><i>−1 POUCH ✗</i><small>LEARNED — STEPS OVER</small>'
-    : 'SALT LINE<i>−1 POUCH</i>';
+    : 'SALT LINE<i>−1 POUCH</i><small>HOLDS HER 2s</small>';
   document.getElementById('opt4').classList.toggle('learned', saltKnown(state));
   document.querySelector('#opt5 span').innerHTML = bellKnown(state)
     ? '<em>RING BELL</em><i>−8s TIDE ✗</i><small>LEARNED — HUNTS YOU</small>'
-    : 'RING BELL<i>−8s TIDE</i>';
+    : 'RING BELL<i>−8s TIDE</i><small>DRAWS HER OFF</small>';
   document.getElementById('opt5').classList.toggle('learned', bellKnown(state));
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
@@ -318,7 +318,7 @@ function updateHUD() {
     }).join('');
   }
   const formPill = document.getElementById('formPill');
-  if (formPill) formPill.textContent = 'FORM ' + stage.n + ' · ' + stage.name + ' — SHE KEEPS ' + habitsKept(state) + '/40';
+  if (formPill) formPill.textContent = 'FORM ' + stage.n + '/4 ' + stage.name + ' · NEXT: ' + stage.next;
   // Move-next hint, read off the same lane memory she moves on: the
   // least-repeated lane is the one she is not guarding — yet.
   const safest = ROUTES.slice().sort((a, b) =>

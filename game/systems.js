@@ -465,10 +465,10 @@ function bellKnown(s) { return (s.bellUses || 0) >= 2; }
 // the cone edge and the more she is simply already where Mara will be.
 function saltwifeStage(s) {
   const kept = habitsKept(s);
-  if (kept >= 12 || s.mothLearn >= 0.93) return { n: 4, name: 'ROUTE-PROPHET' };
-  if (kept >= 6 || s.mothLearn >= 0.75) return { n: 3, name: 'HABIT-WIFE' };
-  if (kept >= 3 || s.mothLearn >= 0.5) return { n: 2, name: 'LANE-KEEPER' };
-  return { n: 1, name: 'CONE-EDGE WIFE' };
+  if (kept >= 12 || s.mothLearn >= 0.93) return { n: 4, name: 'ROUTE-PROPHET', next: 'SHE KNOWS EVERY LANE' };
+  if (kept >= 6 || s.mothLearn >= 0.75) return { n: 3, name: 'HABIT-WIFE', next: 'ROUTE-PROPHET AT 12 KEPT' };
+  if (kept >= 3 || s.mothLearn >= 0.5) return { n: 2, name: 'LANE-KEEPER', next: 'HABIT-WIFE AT 6 KEPT' };
+  return { n: 1, name: 'CONE-EDGE WIFE', next: 'LANE-KEEPER AT 3 KEPT' };
 }
 // What she has learned, as consequences Mara must play around — read
 // off the same counters the AI moves on, never decoration.
@@ -478,11 +478,11 @@ function learnedConsequences(s) {
   const rows = [];
   // v19: guarded lane lives in the pill above this panel — never twice.
   void wait;
-  if (s.habits.wick >= 2) rows.push('WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS YOU');
+  if (s.habits.wick >= 2) rows.push('WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS YOU · SALT BREAKS IT');
   else if (s.habits.wick >= 1) rows.push('THROWN WICK ×1 → ONE MORE AND SHE KNOWS');
-  if (s.habits.bright >= 2) rows.push('BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS YOU');
+  if (s.habits.bright >= 2) rows.push('BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS · DIM BREAKS IT');
   if ((s.saltUses || 0) >= 2) rows.push('SALT LINE ×' + s.saltUses + ' → STEPS OVER IT');
-  else if ((s.saltUses || 0) === 1) rows.push('SALT ×1 → HOLDS HER 2s NEXT');
+  else if ((s.saltUses || 0) === 1) rows.push('SALT ×1 → HOLDS 2s · THEN STEPS OVER');
   if ((s.bellUses || 0) >= 2) rows.push('BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
   if (s.habits.run >= 2) rows.push('RUN ×' + Math.floor(s.habits.run) + ' → HEARS SPLASHES');
   if (!rows.length) rows.push('NOTHING LEARNED YET — VARY EVERYTHING');
