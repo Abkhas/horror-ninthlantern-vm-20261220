@@ -188,7 +188,9 @@ function updateHUD() {
   const h = state.habits;
   const learned = (n) => n >= 2 ? ' LEARNED' : '';
   document.getElementById('habits').textContent =
-    habitsKept(state) + '/40 HABITS · WICK' + learned(h.wick) + ' · RUN' + learned(h.run);
+    habitsKept(state) + '/40 HABITS · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
+    ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
+    ' · RUN ×' + Math.floor(h.run) + learned(h.run);
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
