@@ -139,3 +139,34 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 /* v11 r3 */
 #vitals{bottom:150px}
 #seals span{font-size:11px}
+
+/* v12: decision economy legible in-world — lane strip + priced cards,
+   scene stays ~70%, no dashboard panels return */
+#formPill{display:inline-block;margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:1.6px;color:#04100f;background:linear-gradient(90deg,#ff8a2a,#ffd98a);border-radius:6px;padding:3px 10px}
+#laneRow{display:flex;gap:7px;justify-content:center;margin-top:7px}
+.laneChip{font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:1px;padding:5px 14px;border-radius:8px;border:1.5px solid rgba(255,217,138,.55);background:rgba(2,10,9,.78);color:#bfe9d8;white-space:nowrap}
+.laneChip.hot{background:rgba(74,18,6,.92);border-color:#ff5a2a;color:#ffd98a}
+.laneChip.go{background:rgba(6,42,30,.92);border-color:#37c48d;color:#d8ffe9}
+.laneChip.dim{opacity:.82}
+#fork{bottom:30px}
+#fork h2{font-size:19px;padding:6px 22px;letter-spacing:1.6px}
+#forkRow{margin-top:7px}
+#fork button{min-height:64px;padding:8px 11px;background:rgba(4,16,14,.88)}
+#fork button span{font-size:16px;line-height:1.12}
+#fork button span i{display:block;font-style:normal;font-family:Arial,sans-serif;font-size:15px;font-weight:900;letter-spacing:.8px;color:#ffb84d;margin-top:2px}
+#fork button small{font-size:10px;margin-top:2px}
+#fork button.learned span i{color:#ff9d5c}
+#learnedRows div{font-size:12.5px;line-height:1.55}
+#learned{width:332px}
+#vitals{bottom:178px}
+
+/* v12 r2 eye fixes */
+#fork button.learned em{text-decoration:none;color:#cbb9a0}
+#fork button.learned{border-color:#ff5a2a}
+#vitals{bottom:196px;padding:6px 11px 5px}
+.vit b{font-size:27px}.vit.small b{font-size:21px}
+#seals{font-size:13px}#seals span{font-size:10.5px}
+
+/* v12 r3 */
+#fork button small{white-space:nowrap;font-size:9.5px}
+#fork button span{white-space:nowrap}

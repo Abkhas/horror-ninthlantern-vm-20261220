@@ -238,23 +238,35 @@ function buildRouteRibbons() {
   // open centre, right stalls. The centre ribbon burns red-amber and
   // carries her salt footprints — she already waits on that lane.
   const lanes = [
-    { x: -4.6, color: 0x2a9d7a, opacity: .20 },
-    { x: 0, color: 0xff5a2a, opacity: .62 },
-    { x: 4.6, color: 0x2a9d7a, opacity: .20 },
+    { x: -4.6, color: 0x2a9d7a, opacity: .34 },
+    { x: 0, color: 0xff5a2a, opacity: .78 },
+    { x: 4.6, color: 0x37c48d, opacity: .42 },
   ];
   lanes.forEach(lane => {
-    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 150),
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 150),
       new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: lane.opacity, depthWrite: false }));
     ribbon.rotation.x = -Math.PI / 2;
     ribbon.position.set(lane.x, .075, -72);
     scene.add(ribbon);
     for (let i = 0; i < 22; i++) {
-      const tick = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .18),
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .22),
         new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: .5, depthWrite: false }));
       tick.rotation.x = -Math.PI / 2;
       tick.position.set(lane.x, .085, 2 - i * 6.8);
       scene.add(tick);
     }
+  });
+  // Hanging lane signs over the ribbons at the fork: the route choice
+  // is signage in the arcade, not a HUD table — centre crossed, right open.
+  [['LEFT ×1', 'SHE GLANCED HERE', '#bfe9d8', '#0a201c', -4.6],
+   ['CENTRE ×3 ✗', 'SHE WAITS HERE', '#fff3d6', '#4a1206', 0],
+   ['RIGHT ×0', 'UNSEEN — GO', '#04100f', '#ffd98a', 4.6]].forEach(([t, sub, fg, bg, x]) => {
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16),
+      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), side: THREE.DoubleSide }));
+    sign.position.set(x === 4.6 ? 4.0 : x, x === 0 ? 7.7 : 6.3, -31); scene.add(sign);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 5),
+      new THREE.MeshBasicMaterial({ color: 0x2a1c10 }));
+    rope.position.set(x === 4.6 ? 4.0 : x, (x === 0 ? 7.7 : 6.3) + 1.6, -31); scene.add(rope);
   });
   // Her salt footprints, alternating down the predicted centre lane.
   for (let i = 0; i < 16; i++) {

@@ -126,7 +126,7 @@ function buildMothwife() {
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0xe6d3a3, roughness: .95 }), 0, 2.0, -.60, g);
+  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .95 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
   const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
   sash.rotation.z=.55; sash.rotation.x=.08;
@@ -153,7 +153,7 @@ function buildMothwife() {
     const socket = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0x060a0c }));
     socket.scale.set(1.15, 1.5, .45); socket.position.set(x*1.25, 4.90, -.34); g.add(socket);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.11, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
     const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.52, 10, 8),
@@ -200,13 +200,13 @@ function buildMothwife() {
     }
   });
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .26, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
-    const wing = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20, 0, Math.PI * 1.15), wingMat);
-    wing.scale.set(1, 1.75, 1);
-    wing.position.set(side * 1.18, 3.25, .48);
-    wing.rotation.set(.15, side * .5, side * 2.25);
+    const wing = new THREE.Mesh(new THREE.CircleGeometry(.72, 20, 0, Math.PI * 1.15), wingMat);
+    wing.scale.set(1, 1.45, 1);
+    wing.position.set(side * 1.05, 3.1, .62);
+    wing.rotation.set(.1, side * 1.3, side * 2.25);
     g.add(wing); wings.push(wing);
     const spotMark = new THREE.Mesh(new THREE.CircleGeometry(.3, 14),
       new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
@@ -278,14 +278,14 @@ function animateMothwife(moth, t, menace) {
   // the reaching arm both deepen with how well she knows the route.
   moth.rotation.x = .10 + menace * .16 + Math.sin(t * 1.3) * .025;
   moth.rotation.z = Math.sin(t * .9) * .035;
-  u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (.5 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
+  u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (1.3 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
   // Left arm reaches forward into the lantern cone, fingers first;
   // right arm trails behind her stride.
   u.arms[0].rotation.x = 1.25 + menace * .35 + Math.sin(t * 1.6) * .08;
   u.arms[0].rotation.z = -.28;
   u.arms[1].rotation.x = -.45 + Math.sin(t * 1.1 + 2.4) * .12;
   u.head.rotation.z = Math.sin(t * .7) * .09;
-  u.head.rotation.y = Math.sin(t * .45) * .22;
+  u.head.rotation.y = Math.sin(t * .45) * .05; // eyes are separate meshes: keep face aligned
   u.head.rotation.x = .18 + menace * .22; // face tipped down at Mara
   (u.ripples || []).forEach((ring, i) => {
     const ph = (t * .4 + i / 3) % 1;

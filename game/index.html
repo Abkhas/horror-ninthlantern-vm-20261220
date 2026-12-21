@@ -4,7 +4,7 @@
 <div id="app"><canvas id="c"></canvas>
 <div id="vignette"></div>
 <!-- Block 1: title + objective, small, top-left -->
-<div id="top"><b>SHE KNOWS<br>YOUR ROUTE</b><span>MARA VENN · 12 ROOMS · 3 LANES · 9 TIDES · DRY DOOR</span></div>
+<div id="top"><b>SHE KNOWS<br>YOUR ROUTE</b><span>MARA VENN · 12 ROOMS · 3 LANES · 9 TIDES · DRY DOOR</span><span id="formPill">FORM 3 · HABIT-WIFE — SHE KEEPS 8/40</span></div>
 <!-- Block 2: giant named-monster state + learned-habits proof, top-right -->
 <div id="monster"><div id="stage">FORM 3 · HABIT-WIFE</div><label>SALTWIFE KNOWS</label><b id="knowPct">89%</b><span id="knowSub">SHE WAITS IN THE OPEN CENTRE · 3 REPEATS</span>
 <div id="learned"><h3>WHAT SHE KEEPS OF YOU · <span id="habits">8/40</span></h3><div id="learnedRows"></div></div>
@@ -14,13 +14,14 @@
 <div class="vit small"><label>BREATH</label><b id="breath">71</b><i id="breathBar"><u style="width:71%"></u></i></div>
 <div id="seals">●●○<span> DRY DOOR 2 OF 3 · TIDE 3/9 · 2:47</span></div></div>
 <!-- Block 4: three priced choices, one already learned, bottom centre -->
-<div id="fork"><h2 id="forkTitle">WATER AT YOUR KNEES — SHE IS AT THE CONE'S EDGE</h2>
+<div id="fork"><h2 id="forkTitle">YOUR MOVE · NEXT 3.4s — HESITATE = SHE CLOSES</h2>
+<div id="laneRow"><span class="laneChip dim">◀ LEFT ×1</span><span class="laneChip hot">✗ CENTRE ×3 · SHE WAITS THERE</span><span class="laneChip go">RIGHT ×0 UNSEEN ▶</span></div>
 <div id="forkRow">
-<button id="opt1"><b>1</b><span>BURN BRIGHT<small>SEE THE DOOR · −40 OIL · SHE SEES YOU</small></span></button>
-<button id="opt2"><b>2</b><span>DIM &amp; HIDE<small>SHE LOSES YOU · WATER RISES · BREATH −15</small></span></button>
-<button id="opt3" class="learned"><b>3</b><span><em>THROW WICK</em><small>−18 OIL — SHE LEARNED IT</small></span></button>
-<button id="opt4"><b>4</b><span>SALT THRESHOLD<small>−1 POUCH · HOLDS HER AT THE LINE 4s</small></span></button>
-<button id="opt5"><b>5</b><span>RING DRY BELL<small>−8s TIDE · LURES HER OFF YOUR LANE</small></span></button>
+<button id="opt1"><b>1</b><span>BURN BRIGHT<i>−40 OIL</i><small>DOOR LIT · SEEN</small></span></button>
+<button id="opt2"><b>2</b><span>DIM &amp; HIDE<i>−15 BREATH</i><small>LOSES YOU · WATER ↑</small></span></button>
+<button id="opt3" class="learned"><b>3</b><span><em>THROW WICK</em><i>−18 OIL ✗</i><small>LEARNED — WASTED</small></span></button>
+<button id="opt4"><b>4</b><span>SALT LINE<i>−1 POUCH</i><small>HOLDS 2s · 2 LEFT</small></span></button>
+<button id="opt5"><b>5</b><span>RING BELL<i>−8s TIDE</i><small>LURES HER OFF CENTRE</small></span></button>
 </div></div>
 <div id="flank">SALTWIFE · HALF-SEEN · FLANKS THROWER</div>
 <!-- Block 5: true scale footer -->

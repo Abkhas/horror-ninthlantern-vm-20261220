@@ -95,11 +95,11 @@ function toggleRefits(force) {
     });
   } else {
     title.textContent = "YOUR MOVE — WATER AT YOUR KNEES, SHE IS AT THE CONE'S EDGE";
-    document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<small>SEE THE DOOR · −40 OIL · SHE SEES YOU</small>';
-    document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<small>SHE LOSES YOU · WATER RISES · BREATH −15</small>';
+    document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<i>−40 OIL</i><small>DOOR LIT · SEEN</small>';
+    document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<i>−15 BREATH</i><small>LOSES YOU · WATER ↑</small>';
     document.querySelector('#opt3 span').innerHTML = wickKnown(state)
-      ? '<em>THROW WICK</em><small>−18 OIL — SHE LEARNED IT</small>'
-      : '<em>THROW WICK</em><small>−18 OIL · SHE CHASES THE DECOY</small>';
+      ? '<em>THROW WICK</em><i>−18 OIL ✗</i><small>LEARNED — WASTED</small>'
+      : 'THROW WICK<i>−18 OIL</i><small>SHE CHASES THE DECOY</small>';
     document.getElementById('opt3').classList.toggle('learned', wickKnown(state));
   }
 }
@@ -189,21 +189,37 @@ function updateHUD() {
   document.getElementById('stage').textContent =
     'FORM ' + stage.n + ' · ' + stage.name;
   document.querySelector('#opt4 span').innerHTML = saltKnown(state)
-    ? '<em>SALT THRESHOLD</em><small>SHE STEPS OVER IT · ' + state.saltPouches + ' POUCHES LEFT</small>'
-    : 'SALT THRESHOLD<small>−1 POUCH · HOLDS HER AT THE LINE ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';
+    ? '<em>SALT LINE</em><i>−1 POUCH ✗</i><small>SHE STEPS OVER IT · ' + state.saltPouches + ' LEFT</small>'
+    : 'SALT LINE<i>−1 POUCH</i><small>HOLDS HER ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';
   document.getElementById('opt4').classList.toggle('learned', saltKnown(state));
   document.querySelector('#opt5 span').innerHTML = bellKnown(state)
-    ? '<em>RING DRY BELL</em><small>−8s TIDE — SHE HUNTS THE RINGER</small>'
-    : 'RING DRY BELL<small>−8s TIDE · LURES HER OFF YOUR LANE</small>';
+    ? '<em>RING BELL</em><i>−8s TIDE ✗</i><small>SHE HUNTS THE RINGER</small>'
+    : 'RING BELL<i>−8s TIDE</i><small>LURES HER OFF ' + (wait.routeId ? wait.routeId.toUpperCase() : 'YOUR LANE') + '</small>';
   document.getElementById('opt5').classList.toggle('learned', bellKnown(state));
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
     ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
   if (!refitMode) document.getElementById('forkTitle').textContent =
-    'NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's · HESITATE = SHE CLOSES — ' +
-    (wait.routeId ? 'SHE WAITS ' + wait.label
-      : "SHE IS AT THE CONE'S EDGE");
+    'YOUR MOVE · NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's — HESITATE = SHE CLOSES';
+  // Lane decision strip, read off the same repeat counts she moves on:
+  // guarded lane crossed in red, least-known lane lit as the way out.
+  const laneRow = document.getElementById('laneRow');
+  if (laneRow) {
+    const counts = ROUTES.map(r => ({ id: r.id, n: state.brightRouteRepeats[r.id] }));
+    const safestId = counts.slice().sort((a, b) => a.n - b.n)[0].id;
+    laneRow.innerHTML = counts.map(c => {
+      const guarded = wait.routeId === c.id;
+      const cls = guarded ? 'hot' : (c.id === safestId ? 'go' : 'dim');
+      const label = guarded ? '✗ ' + c.id.toUpperCase() + ' ×' + c.n + ' · SHE WAITS THERE'
+        : c.id === 'left' ? '◀ LEFT ×' + c.n + (c.id === safestId ? ' UNSEEN' : '')
+        : c.id === 'right' ? 'RIGHT ×' + c.n + (c.id === safestId ? ' UNSEEN' : '') + ' ▶'
+        : 'CENTRE ×' + c.n;
+      return '<span class="laneChip ' + cls + '">' + label + '</span>';
+    }).join('');
+  }
+  const formPill = document.getElementById('formPill');
+  if (formPill) formPill.textContent = 'FORM ' + stage.n + ' · ' + stage.name + ' — SHE KEEPS ' + habitsKept(state) + '/40';
   // Move-next hint, read off the same lane memory she moves on: the
   // least-repeated lane is the one she is not guarding — yet.
   const safest = ROUTES.slice().sort((a, b) =>
