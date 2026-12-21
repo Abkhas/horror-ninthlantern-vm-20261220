@@ -38,6 +38,7 @@ addEventListener('keydown', e => {
   if (e.key === '4') applyFork(4);
   if (e.key === '5') applyFork(5);
   if (e.key.toLowerCase() === 'b') toggleRefits();
+  if (e.key.toLowerCase() === 'm') { if (chartMode === 'map') hideChart(); else showWardMap(); }
   if (e.key.toLowerCase() === 'f') {
     state.bright = !state.bright;
     const wait = mothIntercept(state);
@@ -95,8 +96,8 @@ function toggleRefits(force) {
     });
   } else {
     title.textContent = "YOUR MOVE — WATER AT YOUR KNEES, SHE IS AT THE CONE'S EDGE";
-    document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<i>−40 OIL</i><small>DOOR LIT · SEEN</small>';
-    document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<i>−15 BREATH</i><small>LOSES YOU · WATER ↑</small>';
+    document.querySelector('#opt1 span').innerHTML = 'BURN BRIGHT<i>−40 OIL</i>';
+    document.querySelector('#opt2 span').innerHTML = 'DIM &amp; HIDE<i>−15 BREATH</i>';
     document.querySelector('#opt3 span').innerHTML = wickKnown(state)
       ? '<em>THROW WICK</em><i>−18 OIL ✗</i><small>LEARNED — WASTED</small>'
       : 'THROW WICK<i>−18 OIL</i><small>SHE CHASES THE DECOY</small>';
@@ -163,6 +164,96 @@ function showDeath() {
     '<div><b>' + habitsKept(state) + '/40</b><label>HABITS SHE KEEPS</label></div></div>' +
     '<p>PRESS R — SHE KEEPS WHAT SHE LEARNED</p>');
 }
+
+// ---- v18 distinct views: ward map (M), night chart (death), tide ledger
+// (escape). Real state readouts, not screenshot dressing: the map plots
+// her per-room lane memory, the chart grids every habit she keeps, the
+// ledger books tides/medals/score. Small-row shots stop repeating the
+// in-run frame — map / chart / ledger read as three different views.
+let chartMode = '';
+function chartShell(title, sub, body) {
+  const c = document.getElementById('chart');
+  c.innerHTML = '<div class="chartCard"><h1>' + title + '</h1><p class="chartSub">' +
+    sub + '</p>' + body + '</div>';
+  c.style.display = 'flex';
+  document.getElementById('monster').style.display = 'none';
+  document.getElementById('fork').style.display = 'none';
+  document.getElementById('vitals').style.display = 'none';
+  document.getElementById('flank').style.display = 'none';
+  document.getElementById('top').style.display = 'none';
+  document.getElementById('scale').style.display = 'none';
+}
+function hideChart() {
+  chartMode = '';
+  document.getElementById('chart').style.display = 'none';
+  document.getElementById('monster').style.display = '';
+  document.getElementById('fork').style.display = '';
+  document.getElementById('vitals').style.display = '';
+  document.getElementById('top').style.display = '';
+  document.getElementById('scale').style.display = '';
+}
+function showWardMap() {
+  chartMode = 'map';
+  const rows = ROOMS.map((r, i) => {
+    const mem = state.roomLaneRepeats[i] || {};
+    const cell = lane => {
+      const n = mem[lane] || 0;
+      const here = state.room === i && routeForX(player.x).id === lane;
+      return '<td class="' + (n >= 3 ? 'hot' : n ? 'warm' : '') + '">' +
+        (here ? '◆ MARA' : n ? '✗ ×' + n : '·') + '</td>';
+    };
+    return '<tr><td class="room">' + (i + 1) + ' ' + r.name + '</td>' +
+      cell('left') + cell('centre') + cell('right') + '</tr>';
+  }).join('');
+  const refits = nextRefits(state).map(r =>
+    '<div class="ledgerRow"><span>' + r.name + '</span><b>' + r.cost + ' OIL</b></div>').join('');
+  chartShell('WARD MAP', 'EVERY LANE SHE HAS SEEN YOU TAKE · ✗ = GUARDED',
+    '<div class="chartCols"><table class="ward"><tr><th>ROOM</th><th>LEFT</th>' +
+    '<th>CENTRE</th><th>RIGHT</th></tr>' + rows + '</table>' +
+    '<div class="ledger"><h3>STALL BENCH</h3>' + refits +
+    '<div class="ledgerRow total"><span>OIL IN LAMP</span><b>' +
+    Math.round(state.oil) + 's</b></div><p class="chartFoot">[M] CLOSE · ' +
+    'TAKE THE LANE WITH NO ✗</p></div></div>');
+}
+function showNightChart() {
+  chartMode = 'chart';
+  const wait = mothIntercept(state);
+  const cells = ROOMS.map((r, i) => {
+    const mem = state.roomLaneRepeats[i] || {};
+    const dots = ['left', 'centre', 'right'].map(lane => {
+      const n = mem[lane] || 0;
+      return '<span class="dot' + (n >= 3 ? ' hot' : n ? ' warm' : '') + '">' +
+        lane[0].toUpperCase() + (n ? '×' + n : '') + '</span>';
+    }).join('');
+    return '<div class="chartCell"><b>' + (i + 1) + '</b>' + dots + '</div>';
+  }).join('');
+  chartShell('THE WATER KEEPS HER',
+    'NIGHT CHART · SHE KNEW ' + Math.round(Math.max(state.mothLearn, wait.confidence) * 100) +
+    '% · ' + habitsKept(state) + '/40 HABITS KEPT',
+    '<div class="chartGrid">' + cells + '</div>' +
+    '<p class="chartFoot">' + (state.deathCause || 'THE LANTERN WENT OUT') +
+    ' · ROOM ' + (state.room + 1) + '/12 · PRESS R — SHE KEEPS THE CHART</p>');
+}
+function showTideLedger() {
+  chartMode = 'ledger';
+  const rows = Array.from({ length: TIDES }, (_, i) => {
+    const t = i + 1, done = t < state.tide, now = t === state.tide;
+    return '<div class="ledgerRow' + (now ? ' now' : '') + '"><span>TIDE ' + t +
+      (now ? ' — ESCAPED' : done ? ' — CROSSED' : ' — SHE WAITS') + '</span><b>' +
+      (now ? '12/12 ROOMS' : done ? '✓' : '·') + '</b></div>';
+  }).join('');
+  chartShell('ESCAPED — TIDE LEDGER',
+    'THE DRY DOOR SHUTS · SHE WAITS ON A LANE YOU NEVER TOOK',
+    '<div class="chartCols"><div class="ledger wide">' + rows + '</div>' +
+    '<div class="ledger"><h3>BOOKED</h3>' +
+    '<div class="ledgerRow"><span>MEDALS</span><b>' + state.medals.length + '/324</b></div>' +
+    '<div class="ledgerRow"><span>SHE KNEW</span><b>' +
+    Math.round(state.mothLearn * 100) + '%</b></div>' +
+    '<div class="ledgerRow"><span>SCORE</span><b>' + state.score.toLocaleString() + '</b></div>' +
+    '<p class="chartFoot">PRESS R — TIDE ' + Math.min(9, state.tide + 1) +
+    ' · SHE KEEPS WHAT SHE LEARNED</p></div></div>');
+}
+
 function updateHUD() {
   document.getElementById('oil').textContent = Math.round(state.oil) + 's';
   document.getElementById('breath').textContent = Math.round(state.breath);
@@ -176,7 +267,7 @@ function updateHUD() {
   const know = Math.round(Math.max(state.mothLearn, wait.confidence) * 100);
   document.getElementById('knowPct').textContent = know + '%';
   document.getElementById('knowSub').textContent = wait.routeId
-    ? 'FORM 3 · SHE WAITS ' + wait.label + ' · ' + wait.repeats + ' REPEATS'
+    ? wait.routeId.toUpperCase() + ' GUARDED · ×' + wait.repeats + ' REPEATS'
     : state.bright
       ? 'ROOM ' + (state.room + 1) + '/12 · ' + ROOMS[state.room].name
       : 'SHE LOST YOU IN THE DARK';
@@ -189,19 +280,19 @@ function updateHUD() {
   document.getElementById('stage').textContent =
     'TIDE ' + state.tide + '/9 · FORM ' + stage.n + ' ' + stage.name;
   document.querySelector('#opt4 span').innerHTML = saltKnown(state)
-    ? '<em>SALT LINE</em><i>−1 POUCH ✗</i><small>SHE STEPS OVER IT · ' + state.saltPouches + ' LEFT</small>'
-    : 'SALT LINE<i>−1 POUCH</i><small>HOLDS HER ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';
+    ? '<em>SALT LINE</em><i>−1 POUCH ✗</i><small>LEARNED — STEPS OVER</small>'
+    : 'SALT LINE<i>−1 POUCH</i>';
   document.getElementById('opt4').classList.toggle('learned', saltKnown(state));
   document.querySelector('#opt5 span').innerHTML = bellKnown(state)
-    ? '<em>RING BELL</em><i>−8s TIDE ✗</i><small>SHE HUNTS THE RINGER</small>'
-    : 'RING BELL<i>−8s TIDE</i><small>LURES HER OFF ' + (wait.routeId ? wait.routeId.toUpperCase() : 'YOUR LANE') + '</small>';
+    ? '<em>RING BELL</em><i>−8s TIDE ✗</i><small>LEARNED — HUNTS YOU</small>'
+    : 'RING BELL<i>−8s TIDE</i>';
   document.getElementById('opt5').classList.toggle('learned', bellKnown(state));
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
     ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
   if (!refitMode) document.getElementById('forkTitle').textContent =
-    'YOUR MOVE · NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's — HESITATE = SHE CLOSES';
+    'HESITATE ' + Math.max(0, state.forkTimer).toFixed(1) + 's = SHE CLOSES';
   // Lane decision strip, read off the same repeat counts she moves on:
   // guarded lane crossed in red, least-known lane lit as the way out.
   const laneRow = document.getElementById('laneRow');
@@ -263,7 +354,7 @@ function stageShot(n) {
     state.brightRouteRepeats.left = 1; state.brightRouteRepeats.right = 0;
     state.lastChoice = 'THREW A WICK SHE ALREADY KNEW';
     state.deathCause = 'SHE STEPPED OUT OF THE CONE EDGE';
-    state.mode = 'death'; showDeath();
+    state.mode = 'death'; showDeath(); showNightChart();
   } else if (n === '3') { // room 8 play frame: she flanks the right stalls,
     // the thrown decoy wick burns ignored in the left lane — bait learned
     player.x = -2.8; player.z = -91; mothPos.x = 1.9; mothPos.z = -95.2; state.room = 7;
@@ -272,13 +363,14 @@ function stageShot(n) {
     state.brightRouteSeconds.right = 5.0; state.brightRouteRepeats.right = 3;
     state.brightRouteSeconds.left = .6; state.brightRouteRepeats.left = 1;
     state.brightRouteRepeats.centre = 0;
+    showWardMap();
   } else if (n === '4') { // escape at the dry door, third seal lit
     player.x = -1.6; player.z = -160; mothPos.x = 3.9; mothPos.z = -162.6; state.room = 11;
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
     state.mothLearn = .71; state.sealsLit = 2;
     state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;
     state.brightRouteRepeats.centre = 1;
-    lightNinth(state); showEscape();
+    lightNinth(state); showEscape(); showTideLedger();
     if (ninthLanternMesh) {
       ninthLanternMesh.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0xffc46b });
       ninthLanternMesh.userData.halo.visible = true;
@@ -376,9 +468,7 @@ function frame() {
     flankEl.style.display = 'block';
     flankEl.style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
     flankEl.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
-    flankEl.textContent = 'HALF-SEEN · ' +
-      (wickKnown(state) ? 'FLANKS THROWER' : 'AT THE CONE EDGE') +
-      ' · ' + dist.toFixed(1) + ' m';
+    flankEl.textContent = 'HALF-SEEN · ' + dist.toFixed(1) + ' m';
   } else flankEl.style.display = 'none';
   renderer.render(scene, camera);
 }

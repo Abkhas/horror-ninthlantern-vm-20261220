@@ -243,3 +243,67 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 
 /* v17 r2 */
 #stage{white-space:nowrap;font-size:11px;letter-spacing:1.4px}
+
+/* v18 declutter: five cover blocks only — title / 89%+learned / vitals /
+   priced moves / scale. Lane chips, stage pill, move sublines deleted;
+   decision+number+loss giant. Chart/map/ledger views for small row. */
+#stage{display:none}
+#top b{font-size:30px}
+#monster{width:252px}
+#monster>b{font-size:96px;line-height:.92}
+#monster label{font-size:15px}
+#monster>span{font-size:13px;padding:4px 10px;color:#fff3d6;background:rgba(74,18,6,.88);border:1px solid #ff5a2a}
+#learned{width:252px;margin-top:8px;padding:7px 11px}
+#learned h3{font-size:12px}
+#learnedRows div{font-size:14px;line-height:1.6}
+#fork{width:252px;bottom:38px}
+#fork h2{font-size:16.5px;padding:7px 8px;background:rgba(74,18,6,.92)}
+#fork button{min-height:44px}
+#fork button span{font-size:15px}
+#fork button span i{font-size:14px}
+#fork button small{font-size:10px;color:#ff9d5c}
+#vitals{bottom:44px}
+.vit b{font-size:42px}
+.vit.small b{font-size:20px}
+#seals{font-size:14px}
+#flank{font-size:12px}
+#scale{font-size:12.5px}
+/* chart / ward map / tide ledger — parchment-dark distinct views */
+#chart{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
+.chartCard{background:rgba(8,14,10,.94);border:2px solid #ffd98a;border-radius:18px;padding:20px 28px;width:min(880px,92vw);box-shadow:0 0 80px rgba(0,0,0,.9),0 0 40px rgba(255,170,40,.18)}
+.chartCard h1{font-size:44px;letter-spacing:3px;color:#ffd98a;text-align:center;text-shadow:0 0 26px rgba(255,170,40,.55)}
+.chartSub{font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:2px;color:#ff9d5c;text-align:center;margin:6px 0 14px}
+.chartCols{display:flex;gap:26px;align-items:flex-start}
+table.ward{border-collapse:collapse;flex:1.5;font-family:Arial,sans-serif}
+table.ward th{font-size:11px;letter-spacing:2px;color:#bfe9d8;padding:3px 8px;text-align:center}
+table.ward td{font-size:12.5px;font-weight:900;color:#8fae9f;padding:3.5px 8px;text-align:center;border-top:1px solid rgba(255,217,138,.16)}
+table.ward td.room{text-align:left;color:#f3e5c3;letter-spacing:.6px;white-space:nowrap}
+table.ward td.warm{color:#ffb84d}
+table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
+.ledger{flex:1}
+.ledger.wide{flex:1.4}
+.ledger h3{font-family:Arial,sans-serif;font-size:12px;letter-spacing:2.4px;color:#ff9d5c;margin-bottom:8px}
+.ledgerRow{display:flex;justify-content:space-between;gap:14px;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:.8px;color:#f3e5c3;padding:6px 2px;border-bottom:1px dashed rgba(255,217,138,.28)}
+.ledgerRow b{color:#ffd98a;white-space:nowrap}
+.ledgerRow.now{color:#fff3d6;background:rgba(6,42,30,.8)}
+.ledgerRow.total{border-bottom:none;color:#ff9d5c}
+.chartGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chartCell{background:rgba(2,10,9,.8);border:1px solid rgba(255,217,138,.35);border-radius:10px;padding:9px 10px;text-align:center}
+.chartCell b{display:block;font-size:22px;color:#ffd98a;margin-bottom:5px}
+.dot{display:inline-block;font-family:Arial,sans-serif;font-size:12px;font-weight:900;color:#5f7a6c;border:1px solid rgba(143,174,159,.4);border-radius:6px;padding:2px 7px;margin:0 2px}
+.dot.warm{color:#ffb84d;border-color:#ffb84d}
+.dot.hot{color:#fff3d6;background:rgba(160,40,8,.85);border-color:#ff5a2a}
+.chartFoot{font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:1.4px;color:#bfe9d8;text-align:center;margin-top:14px}
+
+/* v18 r2 eye fixes: no wraps in decision column, flank shorter,
+   chart views own the whole frame (no repeated title/footer) */
+#monster>span{white-space:nowrap;font-size:12.5px}
+#learned h3{white-space:nowrap}
+#fork h2{white-space:nowrap;font-size:15px}
+.chartCard{width:min(940px,95vw);padding:22px 30px}
+.chartCard h1{font-size:48px}
+
+/* v18 r3: small-row headlines read at 384 (advice call), learned fits */
+.chartCard h1{font-size:56px}
+.chartSub{font-size:14.5px}
+#learned h3{font-size:12.5px}
