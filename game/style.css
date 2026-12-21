@@ -391,3 +391,46 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
    The room stays the picture; two small tags sit on the objects themselves. */
 #wickLabel,#saltLabel{position:absolute;z-index:6;transform:translate(-50%,-130%);font-family:Arial,sans-serif;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#04100f;background:#ffb84d;border-radius:7px;padding:3px 9px;white-space:nowrap;pointer-events:none;display:none}
 #saltLabel{background:#f3ead2}
+
+/* v30 typographic hierarchy only: same systems/rows/rail, larger
+   higher-contrast type so decision+number+loss read at sheet384
+   like WICKWARD's clean hierarchy; no content/material change */
+#top b{font-size:36px;letter-spacing:2px;color:#ffe9bb;text-shadow:0 2px 18px #000,0 0 34px rgba(255,150,40,.4)}
+#top span{font-size:12px;color:#d8ffe9}
+#top span#formPill{font-size:12px;padding:5px 12px;letter-spacing:1px}
+#monster label{font-size:16px;letter-spacing:4px}
+#monster>b{font-size:100px}
+#monster>span{font-size:13px;padding:5px 11px}
+#learned{background:rgba(2,10,9,.88);padding:8px 12px}
+#learned h3{font-size:13px;letter-spacing:1.4px}
+#learnedRows div{font-size:12.5px;line-height:1.62;letter-spacing:-.2px}
+#fork h2{font-size:16.5px;padding:8px 8px;letter-spacing:1px}
+#fork button{background:rgba(2,8,7,.92);border-color:rgba(255,217,138,.85)}
+#fork button span{font-size:17px}
+#fork button span i{font-size:17px}
+#fork button small{font-size:11.5px;color:#d8ffe9;letter-spacing:.4px}
+#fork button.learned small{color:#ffb84d;font-size:12.5px}
+.vit label{font-size:13px}
+.vit b{font-size:46px}
+.vit.small b{font-size:22px}
+#seals{font-size:15px}
+#scale{font-size:14px;letter-spacing:1.1px;color:#ffe9bb;background:rgba(0,0,0,.58);padding:5px 0 6px;bottom:0;left:0;right:0;text-align:center}
+#wickLabel,#saltLabel{font-size:13px;padding:4px 11px}
+#flank{font-size:12.5px;padding:4px 11px;background:rgba(30,6,2,.78)}
+.chartSub{font-size:15.5px}
+
+/* v30 r2 eye fixes: unclip learned rows + centre pill, footer one line */
+#monster>b{font-size:92px}
+#monster>span{font-size:12.5px;letter-spacing:1px;padding:4px 9px}
+#learned{padding:6px 11px;margin-top:6px}
+#learned h3{font-size:12.5px}
+#learnedRows div{font-size:12px;line-height:1.52}
+#fork h2{font-size:15.5px;padding:6px 8px}
+#scale{font-size:13px;letter-spacing:.5px;white-space:nowrap}
+
+/* v30 r3: reclaim column height so all 3 learned rows show */
+#monster{top:8px}
+#fork{bottom:32px}
+#fork button{min-height:47px;padding:5px 12px}
+#fork h2{padding:5px 8px}
+#learnedRows div{line-height:1.48}
