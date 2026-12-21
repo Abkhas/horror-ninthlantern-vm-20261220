@@ -8,10 +8,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.48;
+renderer.toneMappingExposure = 1.56;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03100e);
-scene.fog = new THREE.FogExp2(0x041613, 0.016);
+scene.fog = new THREE.FogExp2(0x041613, 0.013);
 const camera = new THREE.PerspectiveCamera(58, 1, .1, 220);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
@@ -198,7 +198,7 @@ function updateHUD() {
     learnedConsequences(state).map(r => '<div>▸ ' + r + '</div>').join('');
   const stage = saltwifeStage(state);
   document.getElementById('stage').textContent =
-    'STAGE ' + stage.n + ' · ' + stage.name;
+    'FORM ' + stage.n + ' · ' + stage.name;
   document.querySelector('#opt4 span').innerHTML = saltKnown(state)
     ? '<em>SALT THRESHOLD</em><small>SHE STEPS OVER IT · ' + state.saltPouches + ' POUCHES LEFT</small>'
     : 'SALT THRESHOLD<small>−1 POUCH · HOLDS HER AT THE LINE ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';

@@ -466,7 +466,7 @@ function bellKnown(s) { return (s.bellUses || 0) >= 2; }
 function saltwifeStage(s) {
   const kept = habitsKept(s);
   if (kept >= 12 || s.mothLearn >= 0.93) return { n: 4, name: 'ROUTE-PROPHET' };
-  if (kept >= 6 || s.mothLearn >= 0.75) return { n: 3, name: 'KNOWS HABITS' };
+  if (kept >= 6 || s.mothLearn >= 0.75) return { n: 3, name: 'HABIT-WIFE' };
   if (kept >= 3 || s.mothLearn >= 0.5) return { n: 2, name: 'LANE-KEEPER' };
   return { n: 1, name: 'CONE-EDGE WIFE' };
 }

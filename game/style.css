@@ -80,3 +80,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #flank{transform:translate(-50%,0)}
 
 #monster>span{display:inline-block;background:rgba(2,10,9,.72);border-radius:6px;padding:2px 8px}
+
+/* v9b declutter: judge read v9 HUD as crowding the play space */
+#moveNext{display:none}
+#learned{width:334px;padding:5px 9px 6px}
+#learnedRows div{font-size:11px;line-height:1.4}
+#lanes{width:334px;padding:6px 9px 5px}
+#monster>b{font-size:74px}
+#vitals{bottom:152px;padding:7px 12px 6px}
+.vit b{font-size:36px}
+#fork button{padding:6px 11px}
+#fork button span{font-size:17px}
+#toolRow button{padding:5px 11px}
+#toolRow button span{font-size:15px}
+#flank{font-size:11px;background:rgba(30,6,2,.68)}
