@@ -413,3 +413,33 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 .deathBig{width:215px}.deathBig b{font-size:104px}
 #chart[data-mode="chart"] .chartCard h1{font-size:43px;white-space:nowrap}
 #chart[data-mode="ledger"] .chartSub{white-space:nowrap;font-size:12.5px}
+
+/* v33 SUBTRACTION (kiencx verdict: "cluttered, threat lit in full view"
+   vs WICKWARD "clean legible HUD"): secondary HUD removed, not restyled.
+   Gone: WHAT SHE KEEPS panel (proof lives in ward-map small row + learned
+   wick row + in-world labels), form pill, HALF-SEEN flank tag, breath
+   bar. Left: title, one giant 89%, one giant oil 62, hesitate clock,
+   five quiet priced moves, one scale line. Scene owns the centre. */
+#learned{display:none}
+#top span#formPill{display:none}
+#flank{display:none!important}
+#top b{font-size:33px}
+#top span{font-size:10px;opacity:.85}
+#monster{width:252px}
+#monster label{font-size:14px}
+#monster>b{font-size:112px;line-height:.92}
+#monster>span{font-size:13px;padding:5px 11px}
+#vitals{background:rgba(0,0,0,.42);border-color:rgba(255,217,138,.25);padding:6px 13px 7px}
+.vit b{font-size:56px}
+.vit i{display:none}
+.vit.small b{font-size:17px;color:rgba(191,233,216,.75)}
+.vit.small label{font-size:10px;opacity:.75}
+#seals{font-size:13px}#seals span{font-size:10.5px;opacity:.85}
+#fork{width:252px}
+#fork h2{font-size:16px;padding:7px 8px}
+#fork button{min-height:43px;background:rgba(0,0,0,.52);border-color:rgba(255,217,138,.38)}
+#fork button.learned{background:rgba(46,14,6,.78)}
+#fork button small{opacity:.8}
+#scale{font-size:11.5px;opacity:.8}
+#wickLabel,#saltLabel{font-size:11px;padding:3px 8px;opacity:.94}
+#vignette{background:radial-gradient(ellipse at 42% 44%,transparent 36%,rgba(0,0,0,.66) 76%,rgba(0,0,0,.97) 100%)}

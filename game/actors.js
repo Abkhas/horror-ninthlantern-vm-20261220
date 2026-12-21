@@ -134,8 +134,8 @@ function animateMara(mara, t, speed) {
   u.glow.intensity = 5.2 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 10.5 * flicker * (mara.userData.bright === false ? .35 : 1.3);
   const bright = mara.userData.bright !== false;
-  u.cone.material.uniforms.uOpacity.value = bright ? .48 : .12;
-  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .24 : .06;
+  u.cone.material.uniforms.uOpacity.value = bright ? .34 : .10; // v33 subtraction: cone quieter, threat reads through it
+  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .16 : .05;
   if (u.pool) u.pool.material.opacity = bright ? .24 : .05;
   const wide = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(wide, bright ? 1 : .55, wide);
@@ -146,15 +146,15 @@ function animateMara(mara, t, speed) {
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x14303e, roughness: .95 });
-  const dressPale = new THREE.MeshStandardMaterial({ color: 0x24404c, roughness: .9 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x122c38, roughness: .95, emissive: 0x0b2029, emissiveIntensity: .9 }); // v33 salt-glow rim: silhouette reads half in shadow, never fully lit
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0x1e3c48, roughness: .9, emissive: 0x10262f, emissiveIntensity: .9 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0x8fa89a, roughness: .7 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
   const skirt = cyl(.40, 1.02, 2.9, dress, 0, 1.45, 0, g, 16);
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.42, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x6e5a38, roughness: .95 }), 0, 2.0, -.60, g);
+  const apron = box(.42, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x8a744a, roughness: .95, emissive: 0x33270f, emissiveIntensity: .85 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
   const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
   sash.rotation.z=.55; sash.rotation.x=.08;
@@ -172,7 +172,7 @@ function buildMothwife() {
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshStandardMaterial({ color: 0x93aa9c, roughness: .65 }));
+    new THREE.MeshStandardMaterial({ color: 0xb4c8b6, roughness: .65, emissive: 0x2c4034, emissiveIntensity: .9 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .97 }), 0, 3.62, .2, g, 14);
