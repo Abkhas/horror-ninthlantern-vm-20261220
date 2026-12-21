@@ -22,8 +22,8 @@ scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .8));
 const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
-const mara = buildMara(); mara.scale.setScalar(1.12); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.62); scene.add(moth);
+const mara = buildMara(); mara.scale.setScalar(1.22); scene.add(mara);
+const moth = buildMothwife(); moth.scale.setScalar(1.70); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -188,7 +188,7 @@ function updateHUD() {
   const h = state.habits;
   const learned = (n) => n >= 2 ? ' LEARNED' : '';
   document.getElementById('habits').textContent =
-    habitsKept(state) + '/40 HABITS KEPT · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
+    habitsKept(state) + '/40 HABITS · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
     ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
     ' · RUN ×' + Math.floor(h.run) + learned(h.run);
   document.getElementById('seals').innerHTML =
@@ -220,7 +220,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -3.9; player.z = -23; mothPos.x = 1.1; mothPos.z = -28.4; state.room = 2;
+    player.x = -4.2; player.z = -23; mothPos.x = 0.9; mothPos.z = -28.3; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
@@ -320,7 +320,7 @@ function frame() {
     player.speed = shot === '2' ? .15 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .35 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? .30 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);

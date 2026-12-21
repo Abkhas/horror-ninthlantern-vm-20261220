@@ -7,7 +7,7 @@ function actorMat(color, rough) {
 }
 function buildMara() {
   const g = new THREE.Group();
-  const coat = actorMat(0xd95a32), coatDark = actorMat(0x8a3324);
+  const coat = actorMat(0xe86a38), coatDark = actorMat(0x8a3324);
   const skin = actorMat(0xd9a37e, .65), scarfM = actorMat(0xffc46b, .9);
   const trouser = actorMat(0x22343c), boot = actorMat(0x1a120a);
   // Wading legs (animated swing, boots break the flood surface).
@@ -28,7 +28,7 @@ function buildMara() {
   head.position.y = 2.92; head.castShadow = true; g.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.285, 18, 12, 0, Math.PI * 2, 0, 1.5), actorMat(0x2e1a10));
   hair.position.y = 2.97; g.add(hair);
-  cyl(.46, .49, .07, actorMat(0x7a4a22), 0, 3.13, 0, g, 20); // brim
+  cyl(.40, .43, .07, actorMat(0x7a4a22), 0, 3.13, 0, g, 20); // brim
   cyl(.27, .31, .34, actorMat(0x96602e), 0, 3.3, 0, g, 16);  // crown
   const scarf = box(.3, .95, .14, scarfM, .16, 2.25, .42, g);
   scarf.rotation.x = .12;
@@ -78,7 +78,13 @@ function buildMara() {
     new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .30, depthWrite: false }));
   refl.rotation.x = -Math.PI / 2; refl.position.y = .06; refl.scale.set(1, 1.9, 1); g.add(refl);
   void skirt; void torso; void buckle; void upperL;
-  g.userData = { legL, legR, armL, armR, lantern, glow, spot, cone, frameLanterns, scarf };
+  const ripples = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.84, 1.0, 28),
+      new THREE.MeshBasicMaterial({ color: 0xbfe9d8, transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .07; g.add(ring); ripples.push(ring);
+  }
+  g.userData = { legL, legR, armL, armR, lantern, glow, spot, cone, frameLanterns, scarf, ripples };
   return g;
 }
 function animateMara(mara, t, speed) {
@@ -102,6 +108,10 @@ function animateMara(mara, t, speed) {
   u.cone.material.opacity = mara.userData.bright === false ? .05 : .38;
   u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
+  (u.ripples || []).forEach((ring, i) => {
+    const ph = (t * .55 + i / 3) % 1;
+    ring.scale.setScalar(.7 + ph * 1.9); ring.material.opacity = .38 * (1 - ph);
+  });
 }
 function buildMothwife() {
   const g = new THREE.Group();
@@ -119,22 +129,52 @@ function buildMothwife() {
     new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.34, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0x9fb4a4 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
+    new THREE.MeshBasicMaterial({ color: 0xb8c8b4 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
   // Two small amber eyes — the only part the cone ever catches first.
-  [-.11, .11].forEach(x => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.115, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb84d }));
-    eye.position.set(x, 4.86, -.30); g.add(eye);
+  [-.12, .12].forEach(x => {
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x060a0c }));
+    socket.scale.set(1.15, 1.5, .45); socket.position.set(x*1.25, 4.90, -.34); g.add(socket);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.085, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffc46b }));
+    eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
     const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.38, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .28, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
-  const mouth = box(.16, .035, .03, new THREE.MeshBasicMaterial({ color: 0x14090a }), 0, 4.52, -.27, g);
-  void mouth;
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0x0a0406 }));
+  mouth.scale.set(.9, 1.7, .4); mouth.position.set(0, 4.42, -.35); g.add(mouth);
+  const mouthLip = new THREE.Mesh(new THREE.TorusGeometry(.085, .018, 6, 14),
+    new THREE.MeshBasicMaterial({ color: 0x5a2e33 }));
+  mouthLip.scale.set(.95, 1.7, 1); mouthLip.position.set(0, 4.42, -.38); g.add(mouthLip);
+  // Hair strands framing the face + cheek shadow: a person, not a pillar.
+  [-1, 1].forEach(side => {
+    for (let i = 0; i < 3; i++) {
+      const strand = cyl(.022, .04, 1.15 - i * .16,
+        new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1 }),
+        side * (.24 + i * .05), 4.32 - i * .07, -.20 + i * .05, g, 6);
+      strand.rotation.z = side * (.10 + i * .07);
+    }
+    const cheek = new THREE.Mesh(new THREE.CircleGeometry(.11, 10),
+      new THREE.MeshBasicMaterial({ color: 0x39504c, transparent: true, opacity: .55, depthWrite: false }));
+    cheek.scale.set(.7, 1.4, 1); cheek.position.set(side * .19, 4.62, -.27);
+    cheek.rotation.y = side * .5; g.add(cheek);
+  });
+  // Salt handprints on the apron — she has grabbed at the stall before.
+  [[-.18, 2.55], [.2, 1.75]].forEach(([hx, hy]) => {
+    const palm = new THREE.Mesh(new THREE.CircleGeometry(.13, 10),
+      new THREE.MeshBasicMaterial({ color: 0x8a6a3a, transparent: true, opacity: .5, depthWrite: false }));
+    palm.scale.set(.8, 1.25, 1); palm.position.set(hx, hy, -.67); palm.rotation.x = .10; g.add(palm);
+    for (let f = 0; f < 4; f++) {
+      const fp = new THREE.Mesh(new THREE.CircleGeometry(.032, 6), palm.material);
+      fp.scale.y = 2.2; fp.position.set(hx + (f - 1.5) * .07, hy + .22, -.67); g.add(fp);
+    }
+  });
   // Moth wings: translucent, veined, folded like a cloak.
   const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
@@ -182,7 +222,20 @@ function buildMothwife() {
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));
   refl.rotation.x = -Math.PI / 2; refl.position.y = .055; refl.scale.set(1, 2.1, 1); g.add(refl);
   void skirt; void torso; void veil;
-  g.userData = { wings, arms, head };
+  const ripples = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1.03, 30),
+      new THREE.MeshBasicMaterial({ color: 0x9fe8d8, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .07; g.add(ring); ripples.push(ring);
+  }
+  // Drips falling from her reaching fingers and apron hem.
+  const drips = [];
+  for (let i = 0; i < 7; i++) {
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(.024, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xcfeee2, transparent: true, opacity: .8 }));
+    drop.scale.y = 2.4; g.add(drop); drips.push(drop);
+  }
+  g.userData = { wings, arms, head, ripples, drips };
   return g;
 }
 function animateMothwife(moth, t, menace) {
@@ -201,4 +254,13 @@ function animateMothwife(moth, t, menace) {
   u.head.rotation.z = Math.sin(t * .7) * .09;
   u.head.rotation.y = Math.sin(t * .45) * .22;
   u.head.rotation.x = .18 + menace * .22; // face tipped down at Mara
+  (u.ripples || []).forEach((ring, i) => {
+    const ph = (t * .4 + i / 3) % 1;
+    ring.scale.setScalar(.9 + ph * 2.4); ring.material.opacity = .30 * (1 - ph);
+  });
+  (u.drips || []).forEach((drop, i) => {
+    const ph = (t * .7 + i * .37) % 1;
+    drop.position.set(-.55 + (i % 3) * .18, 2.1 - ph * 2.0, -.75 - (i % 2) * .2);
+    drop.material.opacity = .85 * (1 - ph * .6);
+  });
 }
