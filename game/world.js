@@ -236,7 +236,36 @@ function buildArcade() {
   box(.55, 8.6, .8, MAT.woodDark, -1.15, 4.3, -29.6);
   box(.55, 8.6, .8, MAT.woodDark, 3.55, 4.3, -29.6);
   box(5.3, .65, .8, MAT.woodDark, 1.2, 8.55, -29.6);
-  box(4.6, 8.2, .25, new THREE.MeshStandardMaterial({ color: 0x02090a, roughness: 1 }), 1.2, 4.1, -30.35);
+  // v32 doorway depth (kiencx leg: clean corridor, light falloff, corners
+  // that hide what is around them, sightlines that plan a route): the
+  // doorway she guards no longer ends in a black backing — it opens on
+  // the real arcade beyond, three receding arch frames shrinking toward
+  // a distant dawn slit at the dry-door end of the centre lane. She
+  // stands in the threshold between Mara and that light, so the cover
+  // reads as a route to plan (past her, down the lane, to the door),
+  // not a figure pasted on a wall. HUD/systems/small row untouched.
+  for (let i = 0; i < 3; i++) {
+    const az = -34.5 - i * 6.5, aw = 4.9 - i * .55, ah = 8.4 - i * .7;
+    box(.42, ah, .55, MAT.wood, .4 - aw / 2, ah / 2, az);
+    box(.42, ah, .55, MAT.wood, .4 + aw / 2, ah / 2, az);
+    box(aw + .5, .5, .55, MAT.wood, .4, ah, az);
+    const archLantern = makeLantern(1.5 - i * .25);
+    archLantern.position.set(.4 + (i % 2 ? -1.35 : 1.35), 5.9 - i * .55, az + 1.6);
+    scene.add(archLantern);
+    reflectionStreak(.4, az + 3.2, 6.5, 0xffc98a, .16 - i * .04);
+  }
+  const dawnHalo = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.6),
+    new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: .48 }));
+  dawnHalo.position.set(.1, 4.0, -55.7); scene.add(dawnHalo);
+  const dawnSlit = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 7.6),
+    new THREE.MeshBasicMaterial({ color: 0xffe9c0 }));
+  dawnSlit.position.set(.1, 3.7, -55.5); scene.add(dawnSlit);
+  box(.4, 7.8, .4, MAT.woodDark, -1.3, 3.9, -55.3);
+  box(.4, 7.8, .4, MAT.woodDark, 1.5, 3.9, -55.3);
+  box(3.2, .45, .4, MAT.woodDark, .1, 7.65, -55.3);
+  const dawnLight = new THREE.PointLight(0xffd9a0, 1.5, 30, 1.4);
+  dawnLight.position.set(.1, 4.2, -50); scene.add(dawnLight);
+  reflectionStreak(.1, -48, 13, 0xffe3ae, .26);
   const doorSign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.0),
     new THREE.MeshBasicMaterial({ map: signTexture('CENTRE LANE', 'SHE WAITS HERE ×3', '#ffd98a', '#2a0d05'), color: 0xa89880 }));
   doorSign.position.set(1.2, 7.55, -29.15); scene.add(doorSign);
