@@ -491,15 +491,16 @@ function learnedConsequences(s) {
   const rows = [];
   // v19: guarded lane lives in the pill above this panel — never twice.
   void wait;
-  if (s.habits.wick >= 2) rows.push('WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS YOU · SALT BREAKS IT');
+  if (s.habits.wick >= 2) rows.push('WICK ×' + Math.floor(s.habits.wick) + ' IGNORED 11s → HUNTS YOU');
   else if (s.habits.wick >= 1) rows.push('THROWN WICK ×1 → ONE MORE AND SHE KNOWS');
-  if (s.habits.bright >= 2) rows.push('BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS · DIM BREAKS IT');
+  if ((s.brightRouteRepeats.centre || 0) >= 2) rows.push('CENTRE WADE ×' + s.brightRouteRepeats.centre + ' → SHE WAITS THERE');
+  else if (s.habits.bright >= 2) rows.push('BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS · DIM BREAKS IT');
   if ((s.saltUses || 0) >= 2) rows.push('SALT LINE ×' + s.saltUses + ' → STEPS OVER IT');
   else if ((s.saltUses || 0) === 1) rows.push('SALT ×1 → HOLDS 2s · THEN STEPS OVER');
   if ((s.bellUses || 0) >= 2) rows.push('BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
-  if (s.habits.run >= 2) rows.push('RUN ×' + Math.floor(s.habits.run) + ' → HEARS SPLASHES');
+  if (s.habits.run >= 2) rows.push('RUN ×' + Math.floor(s.habits.run) + ' → HEARS YOUR SPLASHES');
   if (!rows.length) rows.push('NOTHING LEARNED YET — VARY EVERYTHING');
-  return rows.slice(0, 3);
+  return rows.slice(0, 4); // v26: four named learned events, kiencx-leg depth
 }
 function fmtClock(sec) {
   const m = Math.floor(sec / 60), ss = Math.floor(sec % 60);

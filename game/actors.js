@@ -172,7 +172,7 @@ function buildMothwife() {
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshStandardMaterial({ color: 0x93aa9c, roughness: .65 }));
+    new THREE.MeshStandardMaterial({ color: 0x5f7a6e, roughness: .8 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .97 }), 0, 3.62, .2, g, 14);
@@ -195,7 +195,7 @@ function buildMothwife() {
     new THREE.MeshBasicMaterial({ color: 0x5a2e33 }));
   mouthLip.scale.set(.95, 1.7, 1); mouthLip.position.set(0, 4.42, -.38); g.add(mouthLip);
   // Wet hair curtain over her left half: half-seen, one eye in the cone.
-  const curtain = box(.20,1.55,.08,new THREE.MeshStandardMaterial({color:0x04070a,roughness:1,transparent:true,opacity:.94}),-.30,4.28,-.26,g);
+  const curtain = box(.30,1.55,.08,new THREE.MeshStandardMaterial({color:0x04070a,roughness:1,transparent:true,opacity:.94}),-.30,4.28,-.26,g);
   curtain.rotation.z=.10; curtain.rotation.x=.06;
   const curtain2 = box(.09,1.05,.06,new THREE.MeshStandardMaterial({color:0x0a1218,roughness:1,transparent:true,opacity:.9}),-.17,4.45,-.32,g);
   curtain2.rotation.z=-.16;

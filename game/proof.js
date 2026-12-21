@@ -95,8 +95,8 @@ function buildHabitLedger() {
     g.fillText('8 / 40', w / 2, 200);
     g.font = '700 34px Arial'; g.fillStyle = '#bfe9d8';
     g.fillText('HABITS · CENTRE ×3', w / 2, 256);
-    const rows = [['WICK ×2', 'HUNTS YOU'], ['BRIGHT ×3', 'FLANKS YOU'],
-      ['SALT ×1', 'HOLDS 2s'], ['LEFT ×1', 'GLANCED']];
+    const rows = [['WICK ×2', 'IGNORED'], ['CENTRE ×3', 'SHE WAITS'],
+      ['SALT ×1', 'HOLDS 2s'], ['RUN ×2', 'HEARS YOU']];
     rows.forEach((row, i) => {
       const y = 340 + i * 72;
       g.textAlign = 'left'; g.font = '900 38px Arial'; g.fillStyle = '#ffd98a';
@@ -110,7 +110,7 @@ function buildHabitLedger() {
     });
   });
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-  const board = new THREE.Group(); board.position.set(-6.15, 3.35, -22.6); board.scale.setScalar(1.18);
+  const board = new THREE.Group(); board.position.set(-6.05, 3.45, -22.4); board.scale.setScalar(1.34);
   board.rotation.y = .62; board.rotation.z = -.03;
   box(2.15, 2.75, .14, MAT.woodDark, 0, 0, -.08, board);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 2.55),
@@ -141,7 +141,25 @@ function buildSealBellProof() {
   void ropeEnd;
   scene.add(bellG); bells.push(bellG);
 }
+// Hearing: Mara's wading throws widening ripple rings across the
+// flood — every splash is a sound she has learned to hunt (run x2).
+// Rings are real geometry at her boots, widest ring reaching her lane.
+function buildNoiseProof() {
+  [[.9,.85],[1.7,.65],[2.6,.48],[3.6,.34]].forEach(([r,op]) => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r-.11, r, 40),
+      new THREE.MeshBasicMaterial({ color: 0xbfe9d8, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI/2; ring.position.set(-4.3, .13, -20.4);
+    ring.scale.set(1, .62, 1); scene.add(ring);
+  });
+  // Her long cold shadow reaching down the centre lane toward Mara:
+  // she closes in 3.4s, drawn on the water between them.
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 7.5),
+    new THREE.MeshBasicMaterial({ color: 0x01070a, transparent: true, opacity: .55, depthWrite: false }));
+  shadow.rotation.x = -Math.PI/2; shadow.rotation.z = .38;
+  shadow.position.set(-1.9, .115, -23.6); scene.add(shadow);
+}
 function buildSystemsProof() {
+  buildNoiseProof();
   buildRouteProof();
   buildWickProof();
   buildSaltProof();
