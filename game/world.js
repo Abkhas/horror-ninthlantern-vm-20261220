@@ -117,7 +117,7 @@ function buildArcade() {
     box(1.1, 9.4, 1.1, MAT.wall, 7.6, 4.7, z);
     const lintel = box(16.4, 1.5, 1.1, MAT.wall, 0, 9.2, z);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.15),
-      new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c') }));
+      new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c'), color: 0x8a7f6a }));
     sign.position.set(-4.4, 8.5, z + .58); scene.add(sign);
     // Bell on a rope at the arch corner.
     const bellG = new THREE.Group(); bellG.position.set(i % 2 ? 6.4 : -6.4, 8.4, z);
@@ -160,11 +160,13 @@ function buildArcade() {
     const pivot = new THREE.Group(); pivot.position.set(x, 10.3, z);
     cyl(.025, .025, 3.4, MAT.iron, 0, -1.7, 0, pivot, 6);
     const lan = makeLantern(1.25); lan.position.y = -3.75; pivot.add(lan);
+    lan.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0x6a4218, transparent: true, opacity: .55 });
+    lan.userData.halo.visible = false;
     scene.add(pivot);
     hangingLanterns.push({ pivot, phase: i * 1.37 });
-    reflectionStreak(x, z + 1.2, 5.5, 0xff9d2e, .20);
+    reflectionStreak(x, z + 1.2, 5.5, 0xff9d2e, .07);
     if (i % 3 === 0) {
-      const p = new THREE.PointLight(0xffa63e, 1.5, 20, 1.4);
+      const p = new THREE.PointLight(0xffa63e, 0.30, 16, 1.5);
       p.position.set(x, 6.4, z); scene.add(p);
     }
   }
@@ -262,7 +264,7 @@ function buildRouteRibbons() {
    ['CENTRE ×3 ✗', 'SHE WAITS HERE', '#fff3d6', '#4a1206', 0],
    ['RIGHT ×0', 'UNSEEN — GO', '#04100f', '#ffd98a', 4.6]].forEach(([t, sub, fg, bg, x]) => {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16),
-      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0xa99a80, side: THREE.DoubleSide }));
     sign.position.set(x === 4.6 ? 4.0 : x, x === 0 ? 7.7 : 6.3, -31); scene.add(sign);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 5),
       new THREE.MeshBasicMaterial({ color: 0x2a1c10 }));
@@ -271,7 +273,7 @@ function buildRouteRibbons() {
   // Her salt footprints, alternating down the predicted centre lane.
   for (let i = 0; i < 16; i++) {
     const print = new THREE.Mesh(new THREE.CircleGeometry(.50, 12),
-      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .96, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .45, depthWrite: false }));
     print.rotation.x = -Math.PI / 2;
     print.scale.set(.72, 1.7, 1);
     print.position.set((i % 2 ? .55 : -.55), .095, -18 - i * 4.6);
@@ -311,7 +313,7 @@ function buildRouteRibbons() {
     const core = new THREE.Mesh(new THREE.ConeGeometry(.15, .7, 8),
       new THREE.MeshBasicMaterial({ color: 0xfff3d6 }));
     core.position.y = .72; g.add(core);
-    const light = new THREE.PointLight(0xff9d3e, 9, 15, 1.4);
+    const light = new THREE.PointLight(0xff9d3e, 2.2, 12, 1.4);
     light.position.y = 1.1; g.add(light);
     g.position.set(x, 0, z); scene.add(g);
     decoyWicks.push({ flame, core, light, phase: Math.random() * 6 });

@@ -8,18 +8,18 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.14;
+renderer.toneMappingExposure = 1.06;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x010504);
-scene.fog = new THREE.FogExp2(0x010604, 0.030);
+scene.fog = new THREE.FogExp2(0x010604, 0.034);
 const camera = new THREE.PerspectiveCamera(58, 1, .1, 220);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-scene.add(new THREE.HemisphereLight(0x33584a, 0x07120e, .36));
-const moon = new THREE.DirectionalLight(0x8fd8c8, .14);
+scene.add(new THREE.HemisphereLight(0x33584a, 0x07120e, .17));
+const moon = new THREE.DirectionalLight(0x8fd8c8, .05);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.52); scene.add(mara);
@@ -243,7 +243,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -5.1; player.z = -22.4; mothPos.x = 1.0; mothPos.z = -28.6; state.room = 2;
+    player.x = -4.1; player.z = -21.6; mothPos.x = 2.0; mothPos.z = -28.9; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
@@ -348,7 +348,7 @@ function frame() {
     player.speed = shot === '2' ? .15 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .48 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? -.40 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);
