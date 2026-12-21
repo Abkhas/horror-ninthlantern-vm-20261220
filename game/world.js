@@ -39,6 +39,55 @@ function signTexture(text, sub, fg, bg) {
   });
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
 }
+
+// v34: her learning ledger is painted in chalk on the shuttered stall
+// wall itself — route counts, the ignored wick, the salt that held her —
+// not a floating HUD panel. Planks, salt stains and drips keep it a
+// surface in the corridor; the right end falls into shadow where she waits.
+function ledgerTexture() {
+  const t = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = '#150e07'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i++) { // shutter planks
+      const x = i * w / 9, v = 17 + ((i * 37) % 15);
+      g.fillStyle = `rgb(${v + 14},${v},${v - 12})`; g.fillRect(x + 2, 0, w / 9 - 4, h);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, 0, 3, h);
+      g.fillStyle = 'rgba(255,220,170,.05)'; g.fillRect(x + 5, 0, 7, h);
+    }
+    for (let i = 0; i < 260; i++) { // grain + salt speckle
+      g.fillStyle = i % 5 ? 'rgba(0,0,0,.18)' : 'rgba(243,234,210,.20)';
+      g.fillRect((i * 173) % w, (i * 271) % h, 2 + (i % 4) * 9, 2);
+    }
+    const grad = g.createLinearGradient(0, 0, w, 0); // lantern falloff, shadow right
+    grad.addColorStop(0, 'rgba(255,170,70,.13)'); grad.addColorStop(.55, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,.62)'); g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(243,234,210,.75)'; g.lineWidth = 5;
+    g.strokeRect(26, 24, w - 52, h - 48);
+    g.textAlign = 'left'; g.fillStyle = '#ffb84d';
+    g.font = '900 74px Georgia,serif'; g.fillText('WHAT SHE KEEPS', 52, 102);
+    g.fillStyle = '#f3ead2'; g.font = '900 70px Arial'; g.fillText('8/40', 795, 104);
+    g.strokeStyle = 'rgba(255,184,77,.8)'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(52, 128); g.lineTo(w - 52, 128); g.stroke();
+    const rows = [
+      ['CENTRE', 3, 'SHE WAITS'],
+      ['WICK', 2, 'IGNORED 11s'],
+      ['SALT', 1, 'HOLDS 2s'],
+    ];
+    rows.forEach((r, i) => {
+      const y = 238 + i * 128;
+      g.fillStyle = '#f3ead2'; g.font = '900 84px Arial'; g.fillText(r[0], 52, y);
+      g.strokeStyle = '#ff9d5c'; g.lineWidth = 9; g.lineCap = 'round';
+      for (let k = 0; k < r[1]; k++) { // chalk tally strokes
+        g.beginPath(); g.moveTo(405 + k * 44, y - 58); g.lineTo(393 + k * 44, y + 10); g.stroke();
+      }
+      g.fillStyle = '#9fd8c4'; g.font = '900 66px Arial'; g.fillText(r[2], 605, y);
+    });
+    for (let i = 0; i < 22; i++) { // brine drips over the chalk
+      g.fillStyle = 'rgba(160,220,200,.13)';
+      g.fillRect(40 + (i * 211) % (w - 80), 0, 3, 90 + (i * 67) % 300);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
 function box(w, h, d, mat, x, y, z, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
@@ -154,6 +203,25 @@ function buildArcade() {
     cyl(.4, .36, 1.0, MAT.woodDark, -side * 1.9, .42, -1.6, stall, 12);
     scene.add(stall);
   }
+  // v34 shuttered stall wall across the left lane at the crossing: the
+  // chalk learning-ledger is painted on its planks, posts and beam make
+  // it a stall front, sacks/barrels sit in the flood at its foot.
+  const ledgerWall = new THREE.Group();
+  ledgerWall.position.set(-3.6, 0, -26.6); ledgerWall.rotation.y = .13;
+  const ledger = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 5.5),
+    new THREE.MeshBasicMaterial({ map: ledgerTexture(), color: 0xe9ddc6 }));
+  ledger.position.y = 6.35; ledgerWall.add(ledger);
+  box(9.1, .36, .3, MAT.woodDark, 0, 9.25, .05, ledgerWall); // top beam
+  box(9.1, .3, .3, MAT.woodDark, 0, 3.18, .05, ledgerWall); // sill
+  [-4.5, 4.5].forEach(x => box(.36, 9.1, .36, MAT.woodDark, x, 4.55, .05, ledgerWall));
+  const awn34 = box(9.2, .12, 1.6, MAT.awnings[1], 0, 9.55, .55, ledgerWall);
+  awn34.rotation.x = .38;
+  [[-2.6, .55], [-1.7, .5], [2.4, .55]].forEach(p => {
+    const sk = new THREE.Mesh(new THREE.SphereGeometry(p[1], 10, 8), MAT.sack);
+    sk.scale.y = .82; sk.position.set(p[0], .42, .75); sk.castShadow = true; ledgerWall.add(sk);
+  });
+  cyl(.44, .38, 1.1, MAT.wood, 3.1, .5, .8, ledgerWall, 12);
+  scene.add(ledgerWall);
   // Hanging lanterns on chains down the centre, swinging.
   for (let i = 0; i < 15; i++) {
     const z = 1 - i * 11.5, x = (i % 2 ? 2.7 : -2.7);

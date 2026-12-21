@@ -368,7 +368,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -4.3; player.z = -20.4; mothPos.x = 0.30; mothPos.z = -27.1; state.room = 2;
+    player.x = -4.3; player.z = -20.4; mothPos.x = 1.55; mothPos.z = -27.6; state.room = 2; // v34: half in shadow at the ledger wall's edge
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.

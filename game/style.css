@@ -413,3 +413,8 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 .deathBig{width:215px}.deathBig b{font-size:104px}
 #chart[data-mode="chart"] .chartCard h1{font-size:43px;white-space:nowrap}
 #chart[data-mode="ledger"] .chartSub{white-space:nowrap;font-size:12.5px}
+
+/* v34 in-world ledger: WHAT SHE KEEPS proof moves off the HUD onto the
+   shuttered stall wall (world.js chalk ledger). Right column keeps only
+   giant 89% + CENTRE GUARDED; hesitate + priced moves unchanged. */
+#learned{display:none}
