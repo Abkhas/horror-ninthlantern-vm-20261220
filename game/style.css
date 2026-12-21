@@ -391,3 +391,15 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
    The room stays the picture; two small tags sit on the objects themselves. */
 #wickLabel,#saltLabel{position:absolute;z-index:6;transform:translate(-50%,-130%);font-family:Arial,sans-serif;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#04100f;background:#ffb84d;border-radius:7px;padding:3px 9px;white-space:nowrap;pointer-events:none;display:none}
 #saltLabel{background:#f3ead2}
+
+/* v27 declutter: campaign proof moved into the room (tide arc, form
+   masks, seal discs) — HUD loses its panel chrome. Right rail is text
+   over the scene, not a dashboard: no learned box, translucent moves. */
+#learned{background:none;border:none;padding:2px 0 0;width:258px}
+#learned h3{text-shadow:0 1px 8px #000}
+#learnedRows div{text-shadow:0 1px 8px #000,0 0 14px rgba(0,0,0,.9)}
+#fork button{background:rgba(0,0,0,.52);border-color:rgba(255,217,138,.34)}
+#fork button.learned{background:rgba(46,14,6,.72)}
+#vitals{background:none;border:none}
+#monster>span{background:rgba(74,18,6,.78)}
+#scale{letter-spacing:1.2px}

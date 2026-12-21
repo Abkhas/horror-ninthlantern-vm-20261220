@@ -248,9 +248,67 @@ function buildArcade() {
       jar.rotation.y = j * .7;
     }
   }
+  buildCampaign();
   buildRouteRibbons();
   buildSeals(); buildForeground();
   buildRain(); buildSplashes();
+}
+// v27 campaign/meta proof as objects in the room, not a ledger panel:
+// a nine-lantern tide arc over her doorway (tides 1-2 crossed amber,
+// tide 3 burning red now, 4-9 cold glass she still waits in), four
+// veil-masks of her forms on the left wall (three pale, the fourth
+// dark with red eyes), and three brass dry-seal discs by the door
+// (two lit). The campaign arc is architecture Mara wades under.
+function buildCampaign() {
+  const rope = box(8.2, .05, .05, MAT.iron, 0, 8.98, -28.7);
+  rope.castShadow = false;
+  for (let i = 0; i < 9; i++) {
+    const x = -3.6 + i * .9;
+    const y = 8.02 + .42 * (1 - Math.pow(x / 3.6, 2));
+    cyl(.02, .02, 8.98 - y, MAT.iron, x, (8.98 + y) / 2 + .18, -28.7, scene, 5);
+    const lan = makeLantern(i === 2 ? 1.55 : 1.12);
+    lan.position.set(x, y, -28.7);
+    if (i === 2) { // tide 3, now: she is learning in this one
+      lan.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0xff5a2a });
+      lan.userData.halo.material = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: .20, depthWrite: false });
+      const p = new THREE.PointLight(0xff6a3a, 3.2, 15, 1.5);
+      p.position.set(x, y, -27.6); scene.add(p);
+    } else if (i > 2) { // tides not yet waded: cold, unlit, waiting
+      lan.userData.glass.material = new THREE.MeshBasicMaterial({ color: 0x35665e, transparent: true, opacity: .95 });
+      lan.userData.halo.material = new THREE.MeshBasicMaterial({ color: 0x2a9d7a, transparent: true, opacity: .07, depthWrite: false });
+    }
+    scene.add(lan);
+    reflectionStreak(x, -26.4, 3.4, i === 2 ? 0xff5a2a : 0xff9d2e, i < 3 ? .20 : .04);
+  }
+  // Her four forms as veil-masks hung on the left wall, growing darker.
+  const maskCols = [0x9fb8a8, 0x7d9a8c, 0x5f7a6e, 0x24333a];
+  for (let i = 0; i < 4; i++) {
+    const g = new THREE.Group();
+    const z = -20.6 - i * 2.05;
+    g.position.set(-7.55, 6.15, z); g.rotation.y = .52;
+    const face = new THREE.Mesh(new THREE.SphereGeometry(.52, 14, 12),
+      new THREE.MeshStandardMaterial({ color: maskCols[i], roughness: .85 }));
+    face.scale.set(.82, 1.28, .5); g.add(face);
+    const veil = new THREE.Mesh(new THREE.ConeGeometry(.62, 1.7, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: i === 3 ? 0x10181c : 0x2a3d38, roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: .92 }));
+    veil.position.y = -1.25; g.add(veil);
+    [-.17, .17].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 8),
+        new THREE.MeshBasicMaterial({ color: i === 3 ? 0xff3a1e : 0x0a1410 }));
+      eye.position.set(ex, .12, .24); g.add(eye);
+    });
+    cyl(.025, .025, 1.1, MAT.iron, 0, 1.05, 0, g, 5);
+    scene.add(g);
+  }
+  // Three dry-seal discs stacked by her doorway: two lit, one cold.
+  for (let i = 0; i < 3; i++) {
+    const y = 6.3 - i * 1.3;
+    const disc = cyl(.56, .56, .12, MAT.brass, 3.95, y, -27.9, scene, 20);
+    disc.rotation.x = Math.PI / 2;
+    const core = new THREE.Mesh(new THREE.CircleGeometry(.36, 20),
+      new THREE.MeshBasicMaterial({ color: i < 2 ? 0xffc46b : 0x1d3a3a }));
+    core.position.set(3.95, y, -27.82); scene.add(core);
+  }
 }
 function buildRouteRibbons() {
   // Three lanes she can learn, drawn in the flood itself: left rail,
