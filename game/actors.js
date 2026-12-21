@@ -108,7 +108,7 @@ function animateMara(mara, t, speed) {
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .05 : .38;
+  u.cone.material.opacity = mara.userData.bright === false ? .05 : .47;
   u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
   (u.ripples || []).forEach((ring, i) => {
@@ -118,15 +118,15 @@ function animateMara(mara, t, speed) {
 }
 function buildMothwife() {
   const g = new THREE.Group();
-  const dress = new THREE.MeshStandardMaterial({ color: 0x2e5a74, roughness: .9 });
-  const dressPale = new THREE.MeshStandardMaterial({ color: 0x7fa3bd, roughness: .82 });
+  const dress = new THREE.MeshStandardMaterial({ color: 0x3d7a96, roughness: .9 });
+  const dressPale = new THREE.MeshStandardMaterial({ color: 0xa8c8dc, roughness: .82 });
   const skinPale = new THREE.MeshStandardMaterial({ color: 0xe8f0e8, roughness: .55 });
   // Impossibly tall: 4.6m of dress, torso, long neck, pale oval head.
   const skirt = cyl(.34, .82, 2.9, dress, 0, 1.45, 0, g, 16);
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0xc9b489, roughness: .95 }), 0, 2.0, -.60, g);
+  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0xe6d3a3, roughness: .95 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
   const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
   sash.rotation.z=.55; sash.rotation.x=.08;
@@ -144,7 +144,7 @@ function buildMothwife() {
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0xa9bda6 }));
+    new THREE.MeshBasicMaterial({ color: 0xd6e6cf }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
@@ -156,8 +156,8 @@ function buildMothwife() {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(.085, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
-    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.38, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .28, depthWrite: false }));
+    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.52, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .38, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10),
@@ -240,7 +240,7 @@ function buildMothwife() {
     g.add(crust);
   }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 14, 26, 1.1);
+  const rim = new THREE.PointLight(0x9fe8d8, 22, 30, 1.1);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));

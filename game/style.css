@@ -94,3 +94,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #toolRow button{padding:5px 11px}
 #toolRow button span{font-size:15px}
 #flank{font-size:11px;background:rgba(30,6,2,.68)}
+
+/* v10: living cover — decision clock reads as loss, threat number larger */
+#fork h2{display:inline-block;background:rgba(30,6,2,.86);border:1px solid rgba(255,92,42,.85);border-radius:8px;padding:4px 14px;font-size:16px}
+#fork{text-align:center}
+#monster>b{font-size:84px}
+#top b{font-size:38px}
+#flank{font-size:12.5px;padding:4px 11px}
+
+#fork h2{font-size:14.5px;white-space:nowrap;padding:3px 12px}

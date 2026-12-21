@@ -1,7 +1,7 @@
 [![make.fun · best-horror-game-20261220-1600](https://make.fun/badge/best-horror-game-20261220-1600.svg)](https://make.fun/bounty/best-horror-game-20261220-1600?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
 [![rank](https://make.fun/badge/best-horror-game-20261220-1600/Abkhas/horror-ninthlantern-vm-20261220/rank.svg)](https://make.fun/bounty/best-horror-game-20261220-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
 [![reward](https://make.fun/badge/best-horror-game-20261220-1600/Abkhas/horror-ninthlantern-vm-20261220/reward.svg)](https://make.fun/bounty/best-horror-game-20261220-1600?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
-# SHE KNOWS YOUR ROUTE — the Saltwife keeps 40 habits (36 room-lanes + 4 tricks), waits on your repeated lane at 89%, and changes form every tide · 12 rooms × 3 lanes × 9 tides = 324 route-tides · 12 refits · 324 medals · burn bright for −40 oil, dim and pay in breath, or throw a wick she already learned
+# SHE KNOWS YOUR ROUTE — the Saltwife keeps 40 habits (36 room-lanes + 4 tricks), waits on your repeated lane at 89%, and changes form every tide · 12 rooms × 3 lanes × 9 tides = 324 route-tides · 12 refits · 324 medals · burn bright for −40 oil, dim and pay in breath, or throw a wick she already learned · hesitate 3.4s and she closes
 
 ![make.fun](https://img.shields.io/badge/make.fun-entry-blue) ![horror](https://img.shields.io/badge/genre-horror-black) ![license](https://img.shields.io/badge/license-MIT-green)
 

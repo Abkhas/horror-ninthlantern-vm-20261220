@@ -8,7 +8,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.56;
+renderer.toneMappingExposure = 1.72;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03100e);
 scene.fog = new THREE.FogExp2(0x041613, 0.013);
@@ -22,8 +22,8 @@ scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .8));
 const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
-const mara = buildMara(); mara.scale.setScalar(1.32); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.82); scene.add(moth);
+const mara = buildMara(); mara.scale.setScalar(1.48); scene.add(mara);
+const moth = buildMothwife(); moth.scale.setScalar(1.94); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -212,7 +212,7 @@ function updateHUD() {
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
     ' · TIDE ' + state.tide + '/9 · ' + fmtClock(state.tideSeconds) + '</span>';
   if (!refitMode) document.getElementById('forkTitle').textContent =
-    'YOUR MOVE · NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's — ' +
+    'NEXT ' + Math.max(0, state.forkTimer).toFixed(1) + 's · HESITATE = SHE CLOSES — ' +
     (wait.routeId ? 'SHE WAITS ' + wait.label
       : "SHE IS AT THE CONE'S EDGE");
   // Move-next hint, read off the same lane memory she moves on: the
@@ -238,7 +238,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -4.2; player.z = -23; mothPos.x = 0.9; mothPos.z = -28.3; state.room = 2;
+    player.x = -4.9; player.z = -22.4; mothPos.x = 1.7; mothPos.z = -28.2; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
