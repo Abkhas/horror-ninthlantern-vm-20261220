@@ -100,7 +100,7 @@ function buildMara() {
   const pool = new THREE.Mesh(new THREE.CircleGeometry(2.5, 28),
     new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .34, depthWrite: false, blending: THREE.AdditiveBlending }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(1.24, .09, -8.6);
-  pool.scale.set(1, 1.7, 1); g.add(pool);
+  pool.scale.set(1, 1.25, 1); g.add(pool);
   // Reflection blob + wading wake under her.
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20),
     new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: .30, depthWrite: false }));
@@ -132,11 +132,11 @@ function animateMara(mara, t, speed) {
   u.frameLanterns.forEach((l, i) => { l.rotation.z = Math.sin(t * 2.6 + i) * .12; });
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
-  u.spot.intensity = 6.2 * flicker * (mara.userData.bright === false ? .35 : 1.3);
+  u.spot.intensity = 7.6 * flicker * (mara.userData.bright === false ? .35 : 1.3);
   const bright = mara.userData.bright !== false;
   u.cone.material.uniforms.uOpacity.value = bright ? .70 : .14;
   if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .28 : .06;
-  if (u.pool) u.pool.material.opacity = bright ? .20 : .05;
+  if (u.pool) u.pool.material.opacity = bright ? .15 : .04;
   const wide = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(wide, bright ? 1 : .55, wide);
   (u.ripples || []).forEach((ring, i) => {
@@ -268,7 +268,7 @@ function buildMothwife() {
     g.add(crust);
   }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 7, 26, 1.2);
+  const rim = new THREE.PointLight(0x9fe8d8, 13, 28, 1.2);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));

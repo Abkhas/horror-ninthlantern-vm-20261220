@@ -264,7 +264,7 @@ function buildRouteRibbons() {
    ['CENTRE ×3 ✗', 'SHE WAITS HERE', '#fff3d6', '#4a1206', 0],
    ['RIGHT ×0', 'UNSEEN — GO', '#04100f', '#ffd98a', 4.6]].forEach(([t, sub, fg, bg, x]) => {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16),
-      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0xa99a80, side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0x7d705c, side: THREE.DoubleSide }));
     sign.position.set(x === 4.6 ? 4.0 : x, x === 0 ? 7.7 : 6.3, -31); scene.add(sign);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 5),
       new THREE.MeshBasicMaterial({ color: 0x2a1c10 }));

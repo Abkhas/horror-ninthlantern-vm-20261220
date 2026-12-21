@@ -185,3 +185,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 
 #top span#formPill{display:none}
 #vitals{bottom:158px}
+
+/* v15 partition: scene owns left ~68% full height, HUD one partitioned
+   right column (89% / learned / lane / priced moves), vitals bottom-left.
+   Targets kiencx-new verdict: overlays crowd frame, dashboard density. */
+#top b{font-size:24px}
+#top span{font-size:9.5px}
+#monster{width:268px}
+#monster>b{font-size:66px}
+#monster label{font-size:12px}
+#monster>span{font-size:10.5px}
+#learned{width:268px;background:rgba(0,0,0,.62);padding:5px 9px}
+#learnedRows div{font-size:11px;line-height:1.45}
+#fork{left:auto;right:16px;transform:none;bottom:40px;width:268px;text-align:left}
+#fork h2{font-size:13.5px;padding:4px 10px;white-space:normal;text-align:center;display:block}
+#laneRow{flex-direction:column;gap:4px;margin-top:5px}
+.laneChip{font-size:11.5px;padding:3px 9px;text-align:center}
+#forkRow{flex-direction:column;gap:5px;margin-top:5px}
+#fork button{min-height:42px;padding:5px 9px;background:rgba(0,0,0,.78)}
+#fork button span{font-size:14px}
+#fork button span i{display:inline;margin-left:7px;font-size:13px}
+#fork button small{font-size:9px}
+#vitals{bottom:44px;left:16px;background:rgba(0,0,0,.55)}
+#scale{font-size:11.5px;text-align:left;left:16px;right:auto}
+#flank{font-size:11.5px}
