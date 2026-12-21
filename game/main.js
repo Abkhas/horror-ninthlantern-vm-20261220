@@ -8,10 +8,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.14;
+renderer.toneMappingExposure = 1.28;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x010504);
-scene.fog = new THREE.FogExp2(0x010604, 0.027);
+scene.fog = new THREE.FogExp2(0x010604, 0.021);
 const camera = new THREE.PerspectiveCamera(58, 1, .1, 220);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x8fd8c8, .05);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.34); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.52); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.68); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -164,7 +164,7 @@ function showDeath() {
     '<p>PRESS R — SHE KEEPS WHAT SHE LEARNED</p>');
 }
 function updateHUD() {
-  document.getElementById('oil').textContent = Math.round(state.oil);
+  document.getElementById('oil').textContent = Math.round(state.oil) + 's';
   document.getElementById('breath').textContent = Math.round(state.breath);
   document.querySelector('#oilBar u').style.width = state.oil + '%';
   document.querySelector('#breathBar u').style.width = state.breath + '%';
@@ -187,7 +187,7 @@ function updateHUD() {
     learnedConsequences(state).map(r => '<div>▸ ' + r + '</div>').join('');
   const stage = saltwifeStage(state);
   document.getElementById('stage').textContent =
-    'FORM ' + stage.n + ' · ' + stage.name;
+    'TIDE ' + state.tide + '/9 · FORM ' + stage.n + ' ' + stage.name;
   document.querySelector('#opt4 span').innerHTML = saltKnown(state)
     ? '<em>SALT LINE</em><i>−1 POUCH ✗</i><small>SHE STEPS OVER IT · ' + state.saltPouches + ' LEFT</small>'
     : 'SALT LINE<i>−1 POUCH</i><small>HOLDS HER ' + (state.saltUses ? '2s' : '4s') + ' · ' + state.saltPouches + ' LEFT</small>';
@@ -243,7 +243,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -4.3; player.z = -20.4; mothPos.x = 0.85; mothPos.z = -28.6; state.room = 2;
+    player.x = -4.3; player.z = -20.4; mothPos.x = 0.55; mothPos.z = -28.0; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
@@ -266,7 +266,7 @@ function stageShot(n) {
     state.mode = 'death'; showDeath();
   } else if (n === '3') { // room 8 play frame: she flanks the right stalls,
     // the thrown decoy wick burns ignored in the left lane — bait learned
-    player.x = -2.8; player.z = -91; mothPos.x = 2.4; mothPos.z = -96.5; state.room = 7;
+    player.x = -2.8; player.z = -91; mothPos.x = 1.9; mothPos.z = -95.2; state.room = 7;
     state.oil = 74; state.breath = 66; state.bright = true; state.mothLearn = .87;
     state.tideSeconds = 121;
     state.brightRouteSeconds.right = 5.0; state.brightRouteRepeats.right = 3;
@@ -362,7 +362,7 @@ function frame() {
   let lookX = player.x * .25 + 1.4, lookY = 4.1, lookZ = player.z - 12;
   if (shot === '1') { camX = -2.0; camY = 3.6; camZ = player.z + 11.5; lookX = 0.2; lookY = 3.2; }
   if (shot === '2') { camX = player.x - 4.6; camY = 2.9; camZ = player.z + 8.6; lookX = 1.8; lookY = 3.1; lookZ = player.z - 12; }
-  if (shot === '3') { camX = -5.9; camY = 3.3; camZ = -82.5; lookX = 0.9; lookY = 3.2; lookZ = -98; }
+  if (shot === '3') { camX = -4.7; camY = 3.0; camZ = -84.6; lookX = 0.9; lookY = 3.2; lookZ = -98; }
   if (shot === '4') { camX = -6.4; camY = 5.3; camZ = -147.5; lookX = .6; lookY = 3.0; lookZ = -164; }
   if (!shot) { camX += mouseYaw * 4; camY += mousePitch * 2.4; lookX += mouseYaw * 7; }
   camera.position.lerp(new THREE.Vector3(camX, camY, camZ), shot ? 1 : .08);

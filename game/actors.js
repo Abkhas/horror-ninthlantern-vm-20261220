@@ -46,7 +46,7 @@ function buildMara() {
   handR.position.y = -.8; armR.add(handR);
   armR.rotation.z = -.55; armR.rotation.x = -1.15; g.add(armR);
   // The carried lantern at the end of her raised arm.
-  const lantern = makeLantern(1.3);
+  const lantern = makeLantern(1.8);
   lantern.position.set(1.28, 2.58, -.66); g.add(lantern);
   const halo = new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),
     new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -65,9 +65,9 @@ function buildMara() {
   }
   g.add(frame);
   // Lantern light: point glow + the visible cone she walks inside.
-  const glow = new THREE.PointLight(0xffa63e, 3.6, 27, 1.35);
+  const glow = new THREE.PointLight(0xffa63e, 5.2, 30, 1.25);
   glow.position.copy(lantern.position); g.add(glow);
-  const spot = new THREE.SpotLight(0xffc46b, 9.0, 42, .46, .55, 1.0);
+  const spot = new THREE.SpotLight(0xffc46b, 12.5, 46, .50, .62, 1.0);
   spot.position.copy(lantern.position);
   spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
   g.add(spot); g.add(spot.target);
@@ -134,9 +134,9 @@ function animateMara(mara, t, speed) {
   u.glow.intensity = 5.2 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 10.5 * flicker * (mara.userData.bright === false ? .35 : 1.3);
   const bright = mara.userData.bright !== false;
-  u.cone.material.uniforms.uOpacity.value = bright ? .26 : .08;
-  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .13 : .04;
-  if (u.pool) u.pool.material.opacity = bright ? .15 : .04;
+  u.cone.material.uniforms.uOpacity.value = bright ? .34 : .10;
+  if (u.coneCore) u.coneCore.material.uniforms.uOpacity.value = bright ? .18 : .05;
+  if (u.pool) u.pool.material.opacity = bright ? .24 : .05;
   const wide = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(wide, bright ? 1 : .55, wide);
   (u.ripples || []).forEach((ring, i) => {
@@ -172,7 +172,7 @@ function buildMothwife() {
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshStandardMaterial({ color: 0xa8bcae, roughness: .65 }));
+    new THREE.MeshStandardMaterial({ color: 0x71867a, roughness: .65 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
@@ -181,11 +181,11 @@ function buildMothwife() {
     const socket = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0x060a0c }));
     socket.scale.set(1.15, 1.5, .45); socket.position.set(x*1.25, 4.90, -.34); g.add(socket);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.038, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
-    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .22, depthWrite: false }));
+    const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: .10, depthWrite: false }));
     eyeHalo.position.copy(eye.position); g.add(eyeHalo);
   });
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 10),
@@ -309,7 +309,7 @@ function animateMothwife(moth, t, menace) {
   u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (1.3 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
   // Left arm reaches forward into the lantern cone, fingers first;
   // right arm trails behind her stride.
-  u.arms[0].rotation.x = 1.25 + menace * .35 + Math.sin(t * 1.6) * .08;
+  u.arms[0].rotation.x = .82 + menace * .30 + Math.sin(t * 1.6) * .08;
   u.arms[0].rotation.z = -.28;
   u.arms[1].rotation.x = -.45 + Math.sin(t * 1.1 + 2.4) * .12;
   u.head.rotation.z = Math.sin(t * .7) * .09;
