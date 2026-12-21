@@ -250,6 +250,7 @@ function buildArcade() {
   }
   buildCampaign();
   buildRouteRibbons();
+  buildLearnedLedge();
   buildSeals(); buildForeground();
   buildRain(); buildSplashes();
 }
@@ -505,4 +506,29 @@ function buildForeground() {
     net.position.set(0, 1.95, 1.5); g.add(net);
     scene.add(g);
   });
+}
+
+// v28 learned ledge: the route she learned is a physical place — a
+// salt-crusted stone ledge across the centre lane at her doorway,
+// three chalk route tallies cut into its face, her white footprints
+// worn into the flood leading to it. No panel: Mara reads the floor.
+function buildLearnedLedge() {
+  const slab = box(3.6, .55, 1.5, MAT.stone || MAT.wood, 0, .28, -25.9);
+  slab.castShadow = false;
+  const crust = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.5),
+    new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .8, depthWrite: false }));
+  crust.rotation.x = -Math.PI / 2; crust.position.set(0, .57, -25.9); scene.add(crust);
+  // Three red chalk tallies on the ledge face: centre taken thrice.
+  [-1.0, 0, 1.0].forEach(x => {
+    const tally = new THREE.Mesh(new THREE.PlaneGeometry(.3, 1.3),
+      new THREE.MeshBasicMaterial({ color: 0xff3b1f, transparent: true, opacity: .9, depthWrite: false }));
+    tally.rotation.x = -.5; tally.position.set(x, .62, -25.05); scene.add(tally);
+  });
+  // Chalk route line in the flood, Mara's own repeated path to the ledge.
+  for (let i = 0; i < 7; i++) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(.34, 1.15),
+      new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .55, depthWrite: false }));
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(Math.sin(i * 1.1) * .5, .12, -17.5 - i * 1.25); scene.add(dash);
+  }
 }

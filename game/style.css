@@ -403,3 +403,40 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 #vitals{background:none;border:none}
 #monster>span{background:rgba(74,18,6,.78)}
 #scale{letter-spacing:1.2px}
+
+/* v28 declutter: kiencx verdicts punish the right-rail modal menu.
+   Rail deleted as a column: 89% alone top-right, learned rows gone
+   (proof is in-world: ledge, wick, salt labels), five priced moves
+   become one slim translucent strip along the bottom. Scene owns
+   the full frame; Saltwife stands unobstructed right of centre. */
+#learned{display:none}
+#monster{width:auto;right:22px;top:14px}
+#monster>b{font-size:84px}
+#monster>span{font-size:12px}
+#fork{left:50%;right:auto;transform:translateX(-50%);bottom:34px;width:min(920px,94vw);text-align:center}
+#fork h2{display:inline-block;font-size:15px;padding:4px 16px;white-space:nowrap}
+#forkRow{flex-direction:row;gap:6px;margin-top:6px}
+#fork button{flex:1;min-height:36px;padding:4px 9px;background:rgba(0,0,0,.55);border-color:rgba(255,217,138,.4);border-radius:9px}
+#fork button b{width:22px;height:22px;line-height:22px;font-size:14px}
+#fork button span{font-size:13.5px;flex-wrap:nowrap;gap:5px}
+#fork button span i{font-size:13px;margin-left:auto}
+#fork button small{display:none}
+#fork button.learned small{display:block;flex-basis:auto;font-size:10px;letter-spacing:.6px}
+#vitals{bottom:118px;left:18px}
+#ledgeLabel{position:absolute;z-index:6;transform:translate(-50%,-50%);font-family:Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:1px;color:#fff3d6;background:rgba(74,18,6,.88);border:1.5px solid #ff5a2a;border-radius:7px;padding:4px 10px;white-space:nowrap;pointer-events:none;display:none}
+/* v28 r2: strip fits all five, learned chip compact */
+#fork{width:min(980px,97vw)}
+#forkRow{gap:5px}
+#fork button{padding:4px 7px;gap:6px;min-width:0}
+#fork button span{font-size:12.5px;letter-spacing:.2px;overflow:hidden}
+#fork button span i{font-size:12px}
+#fork button.learned small{font-size:9.5px}
+#ledgeLabel{font-size:11.5px}
+/* v28 r3: unequal chips so every verb+cost reads whole */
+#fork button span{font-size:12px}
+#opt2,#opt3{flex:1.28}
+#opt4,#opt5{flex:.92}
+/* v28 r3b: chip text whole at cover size, wasted carried by the x */
+#fork button span{font-size:11px;letter-spacing:0}
+#fork button span i{font-size:11px}
+#fork button.learned small{display:none}

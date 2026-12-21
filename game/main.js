@@ -238,7 +238,7 @@ function showWardMap() {
     '<div class="planGrid">' + blocks + '</div>' +
     '<div class="benchRow"><h3>STALL BENCH</h3>' + refits +
     '<span class="benchChip total">OIL ' + Math.round(state.oil) + 's</span></div>' +
-    '<p class="chartFoot">[M] CLOSE · TAKE THE LANE WITH NO ✗</p>');
+    '<p class="chartFoot">HER LEDGE: CENTRE ×3 — SHE WAITS THERE · [M] CLOSE · TAKE THE LANE WITH NO ✗</p>');
 }
 function showNightChart() {
   // v19 death: one giant number first (how well she knew you), the
@@ -534,7 +534,10 @@ function frame() {
       ? 'YOUR WICK · SHE IGNORES IT — ' + Math.ceil(state.decoy.timer) + 's'
       : 'YOUR WICK · SHE COMES FOR IT',
     state.mode === 'play' && state.decoy && state.decoy.timer > 0);
-  place('saltLabel', state.saltLine ? state.saltLine.x : 0, -.55, state.saltLine ? state.saltLine.z : 0,
+  place('ledgeLabel', mothPos.x - 2.7, .1, mothPos.z + 5.6,
+    'HER LEDGE · SHE WAITS ON YOUR CENTRE ROUTE ×3',
+    state.mode === 'play' && shot === '1');
+  place('saltLabel', state.saltLine ? state.saltLine.x + 2.4 : 0, -.55, state.saltLine ? state.saltLine.z : 0,
     'SALT LINE · HOLDS HER ' + Math.ceil(state.saltTimer) + 's',
     state.mode === 'play' && state.saltLine && state.saltTimer > 0);
   renderer.render(scene, camera);
