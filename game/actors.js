@@ -154,7 +154,7 @@ function buildMothwife() {
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.42, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x77603c, roughness: .95 }), 0, 2.0, -.60, g);
+  const apron = box(.42, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0x9a7d4c, roughness: .95 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
   const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
   sash.rotation.z=.55; sash.rotation.x=.08;
@@ -172,7 +172,7 @@ function buildMothwife() {
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshStandardMaterial({ color: 0x71867a, roughness: .65 }));
+    new THREE.MeshStandardMaterial({ color: 0x93aa9c, roughness: .65 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
@@ -228,7 +228,7 @@ function buildMothwife() {
     }
   });
   // Moth wings: translucent, veined, folded like a cloak.
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false });
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xcbb488, roughness: .6, transparent: true, opacity: .20, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
   [-1, 1].forEach(side => {
     const wing = new THREE.Mesh(new THREE.CircleGeometry(.72, 20, 0, Math.PI * 1.15), wingMat);
@@ -268,7 +268,7 @@ function buildMothwife() {
     g.add(crust);
   }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 6, 24, 1.2);
+  const rim = new THREE.PointLight(0xffc46b, 14, 26, 1.1);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));

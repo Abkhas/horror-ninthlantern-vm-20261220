@@ -476,14 +476,15 @@ function learnedConsequences(s) {
   ensureMothMemory(s);
   const wait = mothIntercept(s);
   const rows = [];
-  if (wait.routeId) rows.push(wait.routeId.toUpperCase() + ' ×' + wait.repeats + ' → GUARDED');
+  // v19: guarded lane lives in the pill above this panel — never twice.
+  void wait;
   if (s.habits.wick >= 2) rows.push('WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS YOU');
   else if (s.habits.wick >= 1) rows.push('THROWN WICK ×1 → ONE MORE AND SHE KNOWS');
   if (s.habits.bright >= 2) rows.push('BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS YOU');
   if ((s.saltUses || 0) >= 2) rows.push('SALT LINE ×' + s.saltUses + ' → STEPS OVER IT');
-  else if ((s.saltUses || 0) === 1) rows.push('SALT LINE ×1 → HOLDS HER 2s NEXT TIME');
-  if ((s.bellUses || 0) >= 2) rows.push('DRY BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
-  if (s.habits.run >= 2) rows.push('RUNNING ×' + Math.floor(s.habits.run) + ' → LISTENS FOR SPLASHES');
+  else if ((s.saltUses || 0) === 1) rows.push('SALT ×1 → HOLDS HER 2s NEXT');
+  if ((s.bellUses || 0) >= 2) rows.push('BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
+  if (s.habits.run >= 2) rows.push('RUN ×' + Math.floor(s.habits.run) + ' → HEARS SPLASHES');
   if (!rows.length) rows.push('NOTHING LEARNED YET — VARY EVERYTHING');
   return rows.slice(0, 3);
 }

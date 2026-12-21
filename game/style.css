@@ -307,3 +307,76 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
 .chartCard h1{font-size:56px}
 .chartSub{font-size:14.5px}
 #learned h3{font-size:12.5px}
+
+/* v19 final-pool polish: right column inset so nothing clips the frame,
+   duplicate CENTRE merged (pill only), move rows icon+name+cost big,
+   small row three silhouettes — plan blocks / giant-% death / tide stairs */
+#monster{right:26px;width:266px}
+#fork{right:26px;width:266px}
+#monster>span{font-size:12px;max-width:100%}
+#learned{width:266px}
+#learnedRows div{font-size:13.5px;line-height:1.62}
+#fork h2{font-size:15px}
+#fork button{min-height:52px;padding:6px 12px}
+#fork button b{width:30px;height:30px;line-height:30px;font-size:18px}
+#fork button span{display:flex;flex-wrap:wrap;align-items:baseline;width:100%;font-size:16px;letter-spacing:.5px}
+#fork button span i{margin-left:auto;font-size:16px;color:#ffb84d}
+#fork button small{flex-basis:100%;font-size:10.5px}
+#flank{font-size:11px;padding:3px 9px;background:rgba(30,6,2,.6)}
+.planGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.planRoom{background:rgba(2,10,9,.82);border:1.5px solid rgba(255,217,138,.4);border-radius:9px;padding:7px 8px 6px;text-align:center}
+.planRoom>b{display:block;font-size:19px;color:#ffd98a;line-height:1}
+.planRoom label{display:block;font-family:Arial,sans-serif;font-size:9.5px;font-weight:900;letter-spacing:1px;color:#8fae9f;margin-top:4px;white-space:nowrap;overflow:hidden}
+.planCells{display:flex;gap:4px;margin-top:5px}
+.planCell{flex:1;font-family:Arial,sans-serif;font-size:13px;font-weight:900;color:#5f7a6c;border:1px solid rgba(143,174,159,.35);border-radius:5px;padding:3px 0}
+.planCell.warm{color:#ffb84d;border-color:#ffb84d}
+.planCell.hot{color:#fff3d6;background:rgba(160,40,8,.88);border-color:#ff5a2a}
+.benchRow{display:flex;align-items:center;gap:8px;margin-top:13px;flex-wrap:wrap}
+.benchRow h3{font-family:Arial,sans-serif;font-size:12px;letter-spacing:2.2px;color:#ff9d5c}
+.benchChip{font-family:Arial,sans-serif;font-size:12.5px;font-weight:900;letter-spacing:.6px;color:#f3e5c3;border:1px solid rgba(255,217,138,.45);border-radius:8px;padding:5px 10px;background:rgba(2,10,9,.7)}
+.benchChip b{color:#ffb84d}
+.benchChip.total{color:#ff9d5c;border-color:#ff5a2a}
+.deathCols{display:flex;gap:26px;align-items:center}
+.deathBig{text-align:center;flex:none;width:250px}
+.deathBig b{display:block;font-size:118px;line-height:.92;color:#fff3d6;text-shadow:0 0 44px rgba(255,60,20,.65)}
+.deathBig label{display:block;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:2.4px;color:#ff9d5c;margin-top:6px}
+.deathBig span{display:block;font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:1.6px;color:#bfe9d8;margin-top:8px}
+.deathGrid{flex:1}
+.tideStairs{display:flex;align-items:flex-end;gap:6px;flex:1.5;padding-top:8px}
+.tideStep{flex:1;background:linear-gradient(180deg,rgba(42,157,122,.28),rgba(6,42,30,.85));border:1.5px solid rgba(143,174,159,.45);border-bottom:none;border-radius:7px 7px 0 0;text-align:center;padding-top:7px;min-width:0}
+.tideStep b{display:block;font-size:21px;color:#bfe9d8}
+.tideStep label{display:block;font-family:Arial,sans-serif;font-size:8.5px;font-weight:900;letter-spacing:.6px;color:#8fae9f;margin-top:3px;writing-mode:vertical-rl;margin-left:auto;margin-right:auto}
+.tideStep.done{background:linear-gradient(180deg,rgba(255,184,77,.35),rgba(80,44,8,.85));border-color:#ffb84d}
+.tideStep.done b{color:#ffd98a}
+.tideStep.now{background:linear-gradient(180deg,rgba(255,217,138,.75),rgba(160,80,8,.92));border-color:#ffd98a;box-shadow:0 0 26px rgba(255,170,40,.5)}
+.tideStep.now b{color:#fff3d6;font-size:25px}
+.tideStep.now label{color:#fff3d6}
+
+/* v19 r2 eye fixes: chart cards fill the frame, wick row breathes */
+.chartCard{min-height:536px;display:flex;flex-direction:column;justify-content:center}
+#fork button span{gap:8px}
+#fork button span em{font-style:normal}
+.planRoom{padding:11px 9px 9px}
+.planRoom>b{font-size:24px}
+.planCell{font-size:15px;padding:6px 0}
+.planRoom label{font-size:10.5px;margin-top:6px}
+.benchChip{font-size:14px;padding:7px 12px}
+.deathBig b{font-size:132px}
+.chartCell{padding:13px 10px}
+.chartCell b{font-size:26px}
+.dot{font-size:13.5px;padding:3px 8px}
+.ledgerRow{font-size:16px;padding:9px 2px}
+.tideStep b{font-size:24px}
+
+/* v19 r3: wick row one line again, small-row content fills card */
+#fork button span{gap:5px;font-size:15.5px;letter-spacing:.2px}
+#fork button span em,#fork button span i{white-space:nowrap}
+.planCell{padding:8px 0}
+.chartCell{padding:15px 10px}
+.ledgerRow{font-size:17px;padding:11px 2px}
+
+/* v19 r3 advice-applied: learned row carries the changing-threat proof,
+   Mara's ward-map cell teal so the plan reads as a hunt */
+#fork button.learned{border:2px solid #ff5a2a;background:rgba(46,14,6,.92)}
+#fork button.learned small{font-size:12px;letter-spacing:1.2px;color:#ffb84d}
+.planCell.here{color:#04100f;background:#37c48d;border-color:#37c48d}

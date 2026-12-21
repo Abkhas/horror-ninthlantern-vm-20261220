@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x8fd8c8, .05);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.34); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(1.68); scene.add(moth);
+const moth = buildMothwife(); moth.scale.setScalar(1.88); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -193,31 +193,35 @@ function hideChart() {
   document.getElementById('scale').style.display = '';
 }
 function showWardMap() {
+  // v19 floor plan: twelve room blocks, three lane cells each — the map
+  // reads as a plan at thumbnail size, not a table. Hot cell = she waits.
   chartMode = 'map';
-  const rows = ROOMS.map((r, i) => {
+  const blocks = ROOMS.map((r, i) => {
     const mem = state.roomLaneRepeats[i] || {};
     const cell = lane => {
       const n = mem[lane] || 0;
       const here = state.room === i && routeForX(player.x).id === lane;
-      return '<td class="' + (n >= 3 ? 'hot' : n ? 'warm' : '') + '">' +
-        (here ? '◆ MARA' : n ? '✗ ×' + n : '·') + '</td>';
+      return '<span class="planCell' + (here ? ' here' : n >= 3 ? ' hot' : n ? ' warm' : '') + '">' +
+        (here ? '◆' : n ? '✗' + n : '·') + '</span>';
     };
-    return '<tr><td class="room">' + (i + 1) + ' ' + r.name + '</td>' +
-      cell('left') + cell('centre') + cell('right') + '</tr>';
+    return '<div class="planRoom"><b>' + (i + 1) + '</b><div class="planCells">' +
+      cell('left') + cell('centre') + cell('right') + '</div><label>' +
+      r.name + '</label></div>';
   }).join('');
   const refits = nextRefits(state).map(r =>
-    '<div class="ledgerRow"><span>' + r.name + '</span><b>' + r.cost + ' OIL</b></div>').join('');
-  chartShell('WARD MAP', 'EVERY LANE SHE HAS SEEN YOU TAKE · ✗ = GUARDED',
-    '<div class="chartCols"><table class="ward"><tr><th>ROOM</th><th>LEFT</th>' +
-    '<th>CENTRE</th><th>RIGHT</th></tr>' + rows + '</table>' +
-    '<div class="ledger"><h3>STALL BENCH</h3>' + refits +
-    '<div class="ledgerRow total"><span>OIL IN LAMP</span><b>' +
-    Math.round(state.oil) + 's</b></div><p class="chartFoot">[M] CLOSE · ' +
-    'TAKE THE LANE WITH NO ✗</p></div></div>');
+    '<span class="benchChip">' + r.name + ' <b>' + r.cost + ' OIL</b></span>').join('');
+  chartShell('WARD MAP', 'EVERY LANE SHE HAS SEEN YOU TAKE · ✗ = SHE WAITS THERE',
+    '<div class="planGrid">' + blocks + '</div>' +
+    '<div class="benchRow"><h3>STALL BENCH</h3>' + refits +
+    '<span class="benchChip total">OIL ' + Math.round(state.oil) + 's</span></div>' +
+    '<p class="chartFoot">[M] CLOSE · TAKE THE LANE WITH NO ✗</p>');
 }
 function showNightChart() {
+  // v19 death: one giant number first (how well she knew you), the
+  // twelve-room habit grid second — a death screen, not a ledger.
   chartMode = 'chart';
   const wait = mothIntercept(state);
+  void wait; const knew = Math.round(state.mothLearn * 100);
   const cells = ROOMS.map((r, i) => {
     const mem = state.roomLaneRepeats[i] || {};
     const dots = ['left', 'centre', 'right'].map(lane => {
@@ -227,25 +231,29 @@ function showNightChart() {
     }).join('');
     return '<div class="chartCell"><b>' + (i + 1) + '</b>' + dots + '</div>';
   }).join('');
-  chartShell('THE WATER KEEPS HER',
-    'NIGHT CHART · SHE KNEW ' + Math.round(Math.max(state.mothLearn, wait.confidence) * 100) +
-    '% · ' + habitsKept(state) + '/40 HABITS KEPT',
-    '<div class="chartGrid">' + cells + '</div>' +
-    '<p class="chartFoot">' + (state.deathCause || 'THE LANTERN WENT OUT') +
-    ' · ROOM ' + (state.room + 1) + '/12 · PRESS R — SHE KEEPS THE CHART</p>');
+  chartShell('TAKEN — SHE KNEW',
+    (state.deathCause || 'THE LANTERN WENT OUT') + ' · ROOM ' + (state.room + 1) + '/12',
+    '<div class="deathCols"><div class="deathBig"><b>' + knew + '%</b>' +
+    '<label>SHE KNEW YOUR ROUTE</label><span>' + habitsKept(state) +
+    '/40 HABITS SHE KEEPS</span></div>' +
+    '<div class="chartGrid deathGrid">' + cells + '</div></div>' +
+    '<p class="chartFoot">PRESS R — SHE KEEPS THE CHART</p>');
 }
 function showTideLedger() {
+  // v19 escape: nine tides as a rising staircase of water, the escaped
+  // tide lit — silhouette first, booked numbers beside it.
   chartMode = 'ledger';
-  const rows = Array.from({ length: TIDES }, (_, i) => {
+  const steps = Array.from({ length: TIDES }, (_, i) => {
     const t = i + 1, done = t < state.tide, now = t === state.tide;
-    return '<div class="ledgerRow' + (now ? ' now' : '') + '"><span>TIDE ' + t +
-      (now ? ' — ESCAPED' : done ? ' — CROSSED' : ' — SHE WAITS') + '</span><b>' +
-      (now ? '12/12 ROOMS' : done ? '✓' : '·') + '</b></div>';
+    return '<div class="tideStep' + (now ? ' now' : done ? ' done' : '') +
+      '" style="height:' + (78 + i * 30) + 'px"><b>' + t + '</b><label>' +
+      (now ? 'ESCAPED' : done ? 'CROSSED' : 'SHE WAITS') + '</label></div>';
   }).join('');
-  chartShell('ESCAPED — TIDE LEDGER',
+  chartShell('ESCAPED',
     'THE DRY DOOR SHUTS · SHE WAITS ON A LANE YOU NEVER TOOK',
-    '<div class="chartCols"><div class="ledger wide">' + rows + '</div>' +
+    '<div class="chartCols"><div class="tideStairs">' + steps + '</div>' +
     '<div class="ledger"><h3>BOOKED</h3>' +
+    '<div class="ledgerRow"><span>ROOMS</span><b>12/12</b></div>' +
     '<div class="ledgerRow"><span>MEDALS</span><b>' + state.medals.length + '/324</b></div>' +
     '<div class="ledgerRow"><span>SHE KNEW</span><b>' +
     Math.round(state.mothLearn * 100) + '%</b></div>' +
@@ -334,7 +342,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -4.3; player.z = -20.4; mothPos.x = 0.55; mothPos.z = -28.0; state.room = 2;
+    player.x = -4.3; player.z = -20.4; mothPos.x = 0.30; mothPos.z = -27.1; state.room = 2;
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
@@ -464,7 +472,7 @@ function frame() {
   const flankEl = document.getElementById('flank');
   const dist = Math.hypot(player.x - mothPos.x, player.z - mothPos.z);
   if (state.mode === 'play' && dist < 17) {
-    const v = new THREE.Vector3(mothPos.x - 1.6, 2.0, mothPos.z).project(camera);
+    const v = new THREE.Vector3(mothPos.x - 2.1, 0.55, mothPos.z).project(camera);
     flankEl.style.display = 'block';
     flankEl.style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
     flankEl.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';

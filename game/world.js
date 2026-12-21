@@ -117,8 +117,8 @@ function buildArcade() {
     box(1.1, 9.4, 1.1, MAT.wall, 7.6, 4.7, z);
     const lintel = box(16.4, 1.5, 1.1, MAT.wall, 0, 9.2, z);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.15),
-      new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c'), color: 0x8a7f6a }));
-    sign.position.set(-4.4, 8.5, z + .58); scene.add(sign);
+      new THREE.MeshBasicMaterial({ map: signTexture('ROOM ' + (i + 1) + ' · ' + room.name, room.note.toUpperCase(), '#ffd98a', '#0a201c'), color: 0x6b6050 }));
+    sign.position.set(-4.9, 8.9, z + .58); scene.add(sign);
     // Bell on a rope at the arch corner.
     const bellG = new THREE.Group(); bellG.position.set(i % 2 ? 6.4 : -6.4, 8.4, z);
     cyl(.03, .03, 1.4, MAT.woodDark, 0, -.7, 0, bellG, 6);
@@ -280,8 +280,8 @@ function buildRouteRibbons() {
   [['LEFT ×1', 'SHE GLANCED HERE', '#bfe9d8', '#0a201c', -4.6],
    ['CENTRE ×3 ✗', 'SHE WAITS HERE', '#fff3d6', '#4a1206', 0],
    ['RIGHT ×0', 'UNSEEN — GO', '#04100f', '#ffd98a', 4.6]].forEach(([t, sub, fg, bg, x]) => {
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.16),
-      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0x7d705c, side: THREE.DoubleSide }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 0.99),
+      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0x4c4438, side: THREE.DoubleSide }));
     sign.position.set(x === 4.6 ? 4.0 : x, x === 0 ? 7.7 : 6.3, -31); scene.add(sign);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 5),
       new THREE.MeshBasicMaterial({ color: 0x2a1c10 }));
