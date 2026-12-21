@@ -199,8 +199,10 @@ function chartShell(title, sub, body) {
   const c = document.getElementById('chart');
   c.innerHTML = '<div class="chartCard"><h1>' + title + '</h1><p class="chartSub">' +
     sub + '</p>' + body + '</div>';
+  c.dataset.mode = chartMode; // v31: card sits off-centre, scene stays alive beside it
   c.style.display = 'flex';
   document.getElementById('monster').style.display = 'none';
+  document.getElementById('panel').style.display = 'none'; // v31: chart supersedes death/escape panel, no double card
   document.getElementById('fork').style.display = 'none';
   document.getElementById('vitals').style.display = 'none';
   document.getElementById('flank').style.display = 'none';
@@ -385,7 +387,7 @@ function stageShot(n) {
     state.saltLine = { x: 0.5, z: -23.4, timer: 2, known: false };
     state.mothDistance = 6.8;
   } else if (n === '2') { // death: she stepped out of the cone edge
-    player.x = -1.2; player.z = -84; mothPos.x = 1.1; mothPos.z = -88.8; state.room = 7;
+    player.x = -1.2; player.z = -84; mothPos.x = 2.9; mothPos.z = -86.5; state.room = 7; // v31: right lane, visible beside the taken-chart
     state.oil = 18; state.breath = 12; state.bright = true; state.mothLearn = .96;
     state.tideSeconds = 58; state.sealsLit = 1;
     state.brightRouteSeconds.centre = 6.2; state.brightRouteRepeats.centre = 4;
@@ -403,7 +405,7 @@ function stageShot(n) {
     state.brightRouteRepeats.centre = 0;
     showWardMap();
   } else if (n === '4') { // escape at the dry door, third seal lit
-    player.x = -1.6; player.z = -160; mothPos.x = 3.9; mothPos.z = -162.6; state.room = 11;
+    player.x = -1.6; player.z = -160; mothPos.x = 3.0; mothPos.z = -159.5; state.room = 11; // v31: beside the dry door, visible beside the ledger
     state.oil = 22; state.breath = 36; state.tideSeconds = 41; state.bright = true;
     state.mothLearn = .71; state.sealsLit = 2;
     state.brightRouteSeconds.left = 5.2; state.brightRouteRepeats.left = 3;

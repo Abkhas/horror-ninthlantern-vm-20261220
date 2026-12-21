@@ -391,3 +391,25 @@ table.ward td.hot{color:#fff3d6;background:rgba(160,40,8,.75);border-radius:5px}
    The room stays the picture; two small tags sit on the objects themselves. */
 #wickLabel,#saltLabel{position:absolute;z-index:6;transform:translate(-50%,-130%);font-family:Arial,sans-serif;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#04100f;background:#ffb84d;border-radius:7px;padding:3px 9px;white-space:nowrap;pointer-events:none;display:none}
 #saltLabel{background:#f3ead2}
+
+/* v31 living proof: death / ward-map / escape cards are translucent
+   overlays on the living room, not opaque ledger screens. The Saltwife,
+   Mara, cone and dry door stay visible around the card, so the small
+   row proves a played world (taken / hunted / escaped in-scene) while
+   the giant number, plan and tide stairs keep middle density. */
+#chart{background:radial-gradient(ellipse at 50% 42%,rgba(2,8,7,.10) 0%,rgba(2,8,7,.55) 78%,rgba(1,5,5,.82) 100%)}
+.chartCard{background:rgba(6,13,10,.80);width:min(820px,82vw);min-height:500px;box-shadow:0 0 70px rgba(0,0,0,.85),0 0 34px rgba(255,170,40,.16)}
+.chartCard h1{text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 26px rgba(255,170,40,.55)}
+.chartCell{background:rgba(2,10,9,.72)}
+.planRoom{background:rgba(2,10,9,.72)}
+/* v31 r2 eye fix: narrower, cleaner card pushed left; the room, cone
+   and Saltwife occupy the right of the death/escape frame instead of
+   ghosting through the text. Ward map stays centred (a plan). */
+.chartCard{background:rgba(6,13,10,.88);width:min(700px,70vw)}
+#chart[data-mode="chart"],#chart[data-mode="ledger"]{justify-content:flex-start;padding-left:34px;box-sizing:border-box}
+#chart[data-mode="map"] .chartCard{width:min(800px,80vw)}
+/* v31 r4: card 640px so the right third of death/escape is the room */
+#chart[data-mode="chart"] .chartCard,#chart[data-mode="ledger"] .chartCard{width:min(640px,64vw)}
+.deathBig{width:215px}.deathBig b{font-size:104px}
+#chart[data-mode="chart"] .chartCard h1{font-size:43px;white-space:nowrap}
+#chart[data-mode="ledger"] .chartSub{white-space:nowrap;font-size:12.5px}
