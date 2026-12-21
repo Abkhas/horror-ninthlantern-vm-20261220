@@ -7,7 +7,7 @@ function actorMat(color, rough) {
 }
 function buildMara() {
   const g = new THREE.Group();
-  const coat = actorMat(0xe86a38), coatDark = actorMat(0x8a3324);
+  const coat = actorMat(0xf07a3e), coatDark = actorMat(0x8a3324);
   const skin = actorMat(0xd9a37e, .65), scarfM = actorMat(0xffc46b, .9);
   const trouser = actorMat(0x22343c), boot = actorMat(0x1a120a);
   // Wading legs (animated swing, boots break the flood surface).
@@ -30,7 +30,7 @@ function buildMara() {
   hair.position.y = 2.97; g.add(hair);
   cyl(.40, .43, .07, actorMat(0x7a4a22), 0, 3.13, 0, g, 20); // brim
   cyl(.27, .31, .34, actorMat(0x96602e), 0, 3.3, 0, g, 16);  // crown
-  const scarf = box(.3, .95, .14, scarfM, .16, 2.25, .42, g);
+  const scarf = box(.38, 1.15, .16, scarfM, .20, 2.2, .44, g);
   scarf.rotation.x = .12;
   const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(.24, .1, 8, 16), scarfM);
   scarfRing.rotation.x = Math.PI / 2; scarfRing.position.y = 2.68; g.add(scarfRing);
@@ -46,10 +46,13 @@ function buildMara() {
   handR.position.y = -.8; armR.add(handR);
   armR.rotation.z = -.55; armR.rotation.x = -1.15; g.add(armR);
   // The carried lantern at the end of her raised arm.
-  const lantern = makeLantern(1.15);
+  const lantern = makeLantern(1.3);
   lantern.position.set(1.28, 2.58, -.66); g.add(lantern);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),
+    new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.position.copy(lantern.position); g.add(halo);
   // Frame of eight lit lanterns on her back — her cargo and her clock.
-  const frame = new THREE.Group(); frame.position.set(0, 2.0, .52); frame.scale.setScalar(.52);
+  const frame = new THREE.Group(); frame.position.set(0, 2.0, .52); frame.scale.setScalar(.44);
   box(.1, 1.5, .1, MAT.iron, -.55, 0, 0, frame);
   box(.1, 1.5, .1, MAT.iron, .55, 0, 0, frame);
   box(1.25, .1, .1, MAT.iron, 0, .72, 0, frame);
@@ -123,14 +126,25 @@ function buildMothwife() {
   const torso = cyl(.26, .4, 1.25, dressPale, 0, 3.35, 0, g, 14);
   // Salt-white apron panel down her front: she was a stallwife once,
   // and the lantern catches the apron before it catches her face.
-  const apron = box(.8, 2.9, .07, new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: .95 }), 0, 2.05, -.62, g);
+  const apron = box(.56, 2.7, .07, new THREE.MeshStandardMaterial({ color: 0xc9b489, roughness: .95 }), 0, 2.0, -.60, g);
   apron.rotation.x = .10;
+  const sash = box(.95,.20,.09,new THREE.MeshStandardMaterial({color:0x5a1f24,roughness:.9}),0,3.05,-.58,g);
+  sash.rotation.z=.55; sash.rotation.x=.08;
+  [-.42,-.2,.2,.42].forEach((fx,i)=>{
+    const fold=box(.09,2.5,.05,new THREE.MeshStandardMaterial({color:0x142c3a,roughness:1}),fx,1.55,-.66+Math.abs(fx)*.35,g);
+    fold.rotation.x=.12; fold.rotation.z=(i-1.5)*.05;
+  });
+  // Torn apron hem: three uneven salt-stained strips.
+  [-.18,0,.18].forEach((fx,i)=>{
+    const strip=box(.15,.5+i*.18,.04,new THREE.MeshStandardMaterial({color:0xbfae87,roughness:1}),fx,.72-i*.08,-.72,g);
+    strip.rotation.x=.18; strip.rotation.z=(i-1)*.12;
+  });
   const collar = new THREE.Mesh(new THREE.TorusGeometry(.3, .11, 8, 18),
     new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
   const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0xb8c8b4 }));
+    new THREE.MeshBasicMaterial({ color: 0xa9bda6 }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
@@ -148,10 +162,20 @@ function buildMothwife() {
   });
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10),
     new THREE.MeshBasicMaterial({ color: 0x0a0406 }));
-  mouth.scale.set(.9, 1.7, .4); mouth.position.set(0, 4.42, -.35); g.add(mouth);
+  mouth.scale.set(1.05, 1.9, .4); mouth.position.set(0, 4.42, -.35); g.add(mouth);
   const mouthLip = new THREE.Mesh(new THREE.TorusGeometry(.085, .018, 6, 14),
     new THREE.MeshBasicMaterial({ color: 0x5a2e33 }));
   mouthLip.scale.set(.95, 1.7, 1); mouthLip.position.set(0, 4.42, -.38); g.add(mouthLip);
+  // Wet hair curtain over her left half: half-seen, one eye in the cone.
+  const curtain = box(.20,1.55,.08,new THREE.MeshStandardMaterial({color:0x04070a,roughness:1,transparent:true,opacity:.94}),-.30,4.28,-.26,g);
+  curtain.rotation.z=.10; curtain.rotation.x=.06;
+  const curtain2 = box(.09,1.05,.06,new THREE.MeshStandardMaterial({color:0x0a1218,roughness:1,transparent:true,opacity:.9}),-.17,4.45,-.32,g);
+  curtain2.rotation.z=-.16;
+  // Salt tear streaks from both sockets to her chin.
+  [-.15,.15].forEach(x=>{
+    const tear=box(.045,.62,.02,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:.75}),x,4.52,-.39,g);
+    tear.rotation.z=x*.4;
+  });
   // Hair strands framing the face + cheek shadow: a person, not a pillar.
   [-1, 1].forEach(side => {
     for (let i = 0; i < 3; i++) {
@@ -193,11 +217,11 @@ function buildMothwife() {
   const arms = [];
   [-1, 1].forEach(side => {
     const arm = new THREE.Group(); arm.position.set(side * .36, 3.85, 0);
-    cyl(.07, .09, 1.9, dressPale, 0, -.92, 0, arm, 8);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), skinPale);
+    cyl(.11, .13, 1.9, new THREE.MeshStandardMaterial({color:0x16303e,roughness:.95}), 0, -.92, 0, arm, 8);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), skinPale);
     hand.scale.y = 1.7; hand.position.y = -1.95; arm.add(hand);
     for (let f = 0; f < 4; f++) {
-      const finger = cyl(.018, .012, .42, skinPale, (f - 1.5) * .07, -2.32, 0, arm, 5);
+      const finger = cyl(.026, .016, .55, skinPale, (f - 1.5) * .07, -2.32, 0, arm, 5);
       finger.rotation.z = (f - 1.5) * .16;
     }
     arm.rotation.z = side * .17;
@@ -228,6 +252,15 @@ function buildMothwife() {
       new THREE.MeshBasicMaterial({ color: 0x9fe8d8, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = .07; g.add(ring); ripples.push(ring);
   }
+  // Salt line she poured across the lane she waits on + her footprints.
+  const saltLine = box(3.8,.06,.26,new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:.95}),0,.09,-2.7,g);
+  saltLine.rotation.y=.12;
+  for(let i=0;i<6;i++){
+    const fp=new THREE.Mesh(new THREE.CircleGeometry(.14,10),
+      new THREE.MeshBasicMaterial({color:0xf3ead2,transparent:true,opacity:.55-i*.06,depthWrite:false}));
+    fp.rotation.x=-Math.PI/2; fp.scale.set(.7,1.6,1);
+    fp.position.set((i%2?.28:-.28),.08,-1.2-i*.5); g.add(fp);
+  }
   // Drips falling from her reaching fingers and apron hem.
   const drips = [];
   for (let i = 0; i < 7; i++) {
@@ -248,9 +281,9 @@ function animateMothwife(moth, t, menace) {
   u.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * (.5 + Math.sin(t * 2.4 + i) * .13 * (0.5 + menace)); });
   // Left arm reaches forward into the lantern cone, fingers first;
   // right arm trails behind her stride.
-  u.arms[0].rotation.x = -1.25 - menace * .4 + Math.sin(t * 1.6) * .08;
+  u.arms[0].rotation.x = 1.25 + menace * .35 + Math.sin(t * 1.6) * .08;
   u.arms[0].rotation.z = -.28;
-  u.arms[1].rotation.x = .45 + Math.sin(t * 1.1 + 2.4) * .12;
+  u.arms[1].rotation.x = -.45 + Math.sin(t * 1.1 + 2.4) * .12;
   u.head.rotation.z = Math.sin(t * .7) * .09;
   u.head.rotation.y = Math.sin(t * .45) * .22;
   u.head.rotation.x = .18 + menace * .22; // face tipped down at Mara

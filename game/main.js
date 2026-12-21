@@ -22,7 +22,7 @@ scene.add(new THREE.HemisphereLight(0x4d8272, 0x0e1d16, .8));
 const moon = new THREE.DirectionalLight(0x8fd8c8, .45);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
-const mara = buildMara(); mara.scale.setScalar(1.22); scene.add(mara);
+const mara = buildMara(); mara.scale.setScalar(1.32); scene.add(mara);
 const moth = buildMothwife(); moth.scale.setScalar(1.70); scene.add(moth);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
@@ -188,9 +188,7 @@ function updateHUD() {
   const h = state.habits;
   const learned = (n) => n >= 2 ? ' LEARNED' : '';
   document.getElementById('habits').textContent =
-    habitsKept(state) + '/40 HABITS · BRIGHT ×' + Math.floor(h.bright) + learned(h.bright) +
-    ' · WICK ×' + Math.floor(h.wick) + learned(h.wick) +
-    ' · RUN ×' + Math.floor(h.run) + learned(h.run);
+    habitsKept(state) + '/40 HABITS · WICK' + learned(h.wick) + ' · RUN' + learned(h.run);
   document.getElementById('seals').innerHTML =
     '●'.repeat(state.sealsLit) + '○'.repeat(state.sealsTotal - state.sealsLit) +
     '<span> DRY DOOR ' + state.sealsLit + ' OF ' + state.sealsTotal +
@@ -320,7 +318,7 @@ function frame() {
     player.speed = shot === '2' ? .15 : .45;
   }
   mara.position.set(player.x, 0, player.z);
-  mara.rotation.y = player.heading + (shot === '1' ? .30 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
+  mara.rotation.y = player.heading + (shot === '1' ? .48 : shot === '3' ? .4 : shot === '4' ? -.35 : .3);
   // Mara model faces -z when rotated PI; lantern arm leads the way.
   mara.userData.bright = state.bright;
   animateMara(mara, t, player.speed);
