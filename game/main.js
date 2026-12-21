@@ -22,6 +22,7 @@ scene.add(new THREE.HemisphereLight(0x3d5a66, 0x050a0c, .30));
 const moon = new THREE.DirectionalLight(0x6fb8cc, .04);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
+buildSystemsProof(); // v25: distinct systems acting in-world (proof.js)
 const mara = buildMara(); mara.scale.setScalar(1.42); scene.add(mara);
 const moth = buildMothwife(); moth.scale.setScalar(1.98); scene.add(moth);
 // v22 dynamic in-world proof meshes, positioned from systems state:
@@ -43,7 +44,7 @@ const decoyMesh = new THREE.Group();
   pool.rotation.x = -Math.PI/2; pool.position.y = .12; decoyMesh.add(pool);
   const light = new THREE.PointLight(0xff9d3e, 9, 13, 1.4);
   light.position.y = 1.3; decoyMesh.add(light);
-  decoyMesh.visible = false; scene.add(decoyMesh);
+  decoyMesh.visible = false; decoyMesh.scale.setScalar(1.7); scene.add(decoyMesh);
 }
 const saltMesh = new THREE.Mesh(new THREE.BoxGeometry(4.6,.16,.62),
   new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .96 }));
@@ -380,7 +381,7 @@ function stageShot(n) {
     state.roomLaneRepeats[2].left = 1;
     // The wick she already learned still burns in the open she guards —
     // she ignores the bait and hunts the thrower. Salt holds her 2s.
-    state.decoy = { x: -3.6, z: -23.6, timer: 11, known: true };
+    state.decoy = { x: -1.6, z: -25.2, timer: 11, known: true }; // v25: flame in the open, arc-proven
     state.saltTimer = 2;
     state.saltLine = { x: 0.5, z: -23.4, timer: 2, known: false };
     state.mothDistance = 6.8;
@@ -529,7 +530,7 @@ function frame() {
     saltMesh.visible = true;
     saltMesh.position.set(state.saltLine.x, .1, state.saltLine.z);
   } else saltMesh.visible = false;
-  place('wickLabel', state.decoy ? state.decoy.x : 0, 2.1, state.decoy ? state.decoy.z : 0,
+  place('wickLabel', state.decoy ? state.decoy.x : 0, 3.15, state.decoy ? state.decoy.z : 0,
     state.decoy && state.decoy.known
       ? 'YOUR WICK · SHE IGNORES IT — ' + Math.ceil(state.decoy.timer) + 's'
       : 'YOUR WICK · SHE COMES FOR IT',

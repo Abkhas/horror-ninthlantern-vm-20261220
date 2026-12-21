@@ -238,7 +238,7 @@ function buildArcade() {
   box(5.3, .65, .8, MAT.woodDark, 1.2, 8.55, -29.6);
   box(4.6, 8.2, .25, new THREE.MeshStandardMaterial({ color: 0x02090a, roughness: 1 }), 1.2, 4.1, -30.35);
   const doorSign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.0),
-    new THREE.MeshBasicMaterial({ map: signTexture('CENTRE LANE', 'SHE WAITS HERE ×3', '#ffd98a', '#2a0d05'), color: 0xa89880 }));
+    new THREE.MeshBasicMaterial({ map: signTexture('CENTRE LANE', 'SHE WAITS HERE ×3', '#ffd98a', '#2a0d05'), color: 0xe2d2ae }));
   doorSign.position.set(1.2, 7.55, -29.15); scene.add(doorSign);
   // Lived-in shelf wall left foreground: jars, sacks, folded cloth.
   for (let r = 0; r < 3; r++) {
@@ -258,7 +258,7 @@ function buildRouteRibbons() {
   // carries her salt footprints — she already waits on that lane.
   const lanes = [
     { x: -4.6, color: 0x2a9d7a, opacity: .20 },
-    { x: 0, color: 0xff5a2a, opacity: .26 },
+    { x: 0, color: 0xff5a2a, opacity: .38 },
     { x: 4.6, color: 0x37c48d, opacity: .24 },
   ];
   lanes.forEach(lane => {
@@ -269,7 +269,7 @@ function buildRouteRibbons() {
     scene.add(ribbon);
     for (let i = 0; i < 22; i++) {
       const tick = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .22),
-        new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: .5, depthWrite: false }));
+        new THREE.MeshBasicMaterial({ color: lane.color, transparent: true, opacity: .68, depthWrite: false }));
       tick.rotation.x = -Math.PI / 2;
       tick.position.set(lane.x, .085, 2 - i * 6.8);
       scene.add(tick);
@@ -281,7 +281,7 @@ function buildRouteRibbons() {
    ['CENTRE ×3 ✗', 'SHE WAITS HERE', '#fff3d6', '#4a1206', 0],
    ['RIGHT ×0', 'UNSEEN — GO', '#04100f', '#ffd98a', 4.6]].forEach(([t, sub, fg, bg, x]) => {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 0.99),
-      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0x4c4438, side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ map: signTexture(t, sub, fg, bg), color: 0xc4b294, side: THREE.DoubleSide }));
     sign.position.set(x === 4.6 ? 4.0 : x, x === 0 ? 7.7 : 6.3, -31); scene.add(sign);
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.2, 5),
       new THREE.MeshBasicMaterial({ color: 0x2a1c10 }));
