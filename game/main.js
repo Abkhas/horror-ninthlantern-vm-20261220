@@ -23,7 +23,7 @@ const moon = new THREE.DirectionalLight(0x6fb8cc, .04);
 moon.position.set(-14, 26, 10); scene.add(moon);
 buildArcade();
 const mara = buildMara(); mara.scale.setScalar(1.42); scene.add(mara);
-const moth = buildMothwife(); moth.scale.setScalar(2.08); scene.add(moth); // v33: threat larger, half in shadow
+const moth = buildMothwife(); moth.scale.setScalar(1.98); scene.add(moth); // v33: threat larger, half in shadow
 // v22 dynamic in-world proof meshes, positioned from systems state:
 // the burning decoy wick and the poured salt line, wherever they lie.
 // They live in the room, not in a HUD panel — declutter lesson of v21.
@@ -368,7 +368,7 @@ function stageShot(n) {
   state.roomLaneRepeats[2].centre = 3; state.roomLaneRepeats[2].left = 1;
   lightSealMesh(0); lightSealMesh(1);
   if (n === '1') { // cover: Mara recoils in her cone, Saltwife leaning in
-    player.x = -4.3; player.z = -20.4; mothPos.x = 2.30; mothPos.z = -25.9; state.room = 2; // v33: she fills the cleared centre, half in shadow
+    player.x = -4.3; player.z = -20.4; mothPos.x = 3.35; mothPos.z = -26.6; state.room = 2; // v33: she fills the cleared centre, half in shadow
     state.oil = 62; state.breath = 71; state.bright = true; state.mothLearn = .89;
     state.tideSeconds = 167;
     // Three bright centre repeats: she has locked the open centre lane.
