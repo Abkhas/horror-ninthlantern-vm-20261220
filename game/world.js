@@ -240,6 +240,14 @@ function buildArcade() {
   const doorSign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.0),
     new THREE.MeshBasicMaterial({ map: signTexture('CENTRE LANE', 'SHE WAITS HERE ×3', '#ffd98a', '#2a0d05'), color: 0xa89880 }));
   doorSign.position.set(1.2, 7.55, -29.15); scene.add(doorSign);
+  // v24: cold spill from the drowned doorway mouth — a pale teal wash on
+  // the flood in front of where she waits, so the room reads deep and she
+  // is rimmed cold against it, never warmed or fully revealed.
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 7.5),
+    new THREE.MeshBasicMaterial({ color: 0x7fd4e8, transparent: true, opacity: .18, depthWrite: false }));
+  spill.rotation.x = -Math.PI / 2; spill.position.set(1.2, .12, -26.2); scene.add(spill);
+  const spillLight = new THREE.PointLight(0x7fd4e8, 3.2, 15, 1.6);
+  spillLight.position.set(1.2, 3.4, -29.2); scene.add(spillLight);
   // Lived-in shelf wall left foreground: jars, sacks, folded cloth.
   for (let r = 0; r < 3; r++) {
     box(3.6, .16, .8, MAT.wood, -6.9, 1.4 + r * 1.55, -24.5);

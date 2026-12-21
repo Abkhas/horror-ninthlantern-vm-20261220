@@ -48,6 +48,38 @@ const decoyMesh = new THREE.Group();
 const saltMesh = new THREE.Mesh(new THREE.BoxGeometry(4.6,.16,.62),
   new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .96 }));
 saltMesh.visible = false; scene.add(saltMesh);
+// v24 in-world threat proof (lufiaq/queen margin legs: spatial atmosphere,
+// rooms navigated, threat that changes — no HUD, no warmth, still half-seen):
+// her long cold shadow reaches across the flood toward Mara and lengthens
+// as the hesitate timer runs down; her eyes reflect in the water in front
+// of her; her salt toe-prints stop dead at the poured salt line.
+const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1),
+  new THREE.MeshBasicMaterial({ color: 0x000202, transparent: true, opacity: .72, depthWrite: false }));
+shadowMesh.rotation.x = -Math.PI / 2; shadowMesh.position.y = .14; scene.add(shadowMesh);
+const shadowHead = new THREE.Mesh(new THREE.CircleGeometry(1.05, 16),
+  new THREE.MeshBasicMaterial({ color: 0x000202, transparent: true, opacity: .55, depthWrite: false }));
+shadowHead.rotation.x = -Math.PI / 2; shadowHead.scale.set(1, 1.9, 1);
+shadowHead.position.y = .145; scene.add(shadowHead);
+const eyeReflect = new THREE.Group();
+[-.38, .38].forEach(dx => {
+  const eye = new THREE.Mesh(new THREE.CircleGeometry(.25, 12),
+    new THREE.MeshBasicMaterial({ color: 0xbfe9d8, transparent: true, opacity: .95, depthWrite: false }));
+  eye.rotation.x = -Math.PI / 2; eye.scale.set(1, 2.6, 1);
+  eye.position.set(dx, .15, 0); eyeReflect.add(eye);
+});
+const reflectStreak = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 4.6),
+  new THREE.MeshBasicMaterial({ color: 0x7fd4e8, transparent: true, opacity: .22, depthWrite: false }));
+reflectStreak.rotation.x = -Math.PI / 2; reflectStreak.position.set(0, .135, 1.6);
+eyeReflect.add(reflectStreak); scene.add(eyeReflect);
+const saltPrints = new THREE.Group();
+for (let i = 0; i < 7; i++) {
+  const print = new THREE.Mesh(new THREE.CircleGeometry(.34, 12),
+    new THREE.MeshBasicMaterial({ color: 0xf3ead2, transparent: true, opacity: .8, depthWrite: false }));
+  print.rotation.x = -Math.PI / 2; print.scale.set(.72, 1.8, 1);
+  print.position.set((i % 2 ? .5 : -.5), .15, -0.9 - i * .85);
+  saltPrints.add(print);
+}
+saltPrints.visible = false; scene.add(saltPrints);
 let state = newState();
 const player = { x: -1.6, z: -30, heading: 0, speed: 0 };
 const mothPos = { x: 3.1, z: -44 };
@@ -528,7 +560,29 @@ function frame() {
   if (state.saltLine && state.saltTimer > 0) {
     saltMesh.visible = true;
     saltMesh.position.set(state.saltLine.x, .1, state.saltLine.z);
-  } else saltMesh.visible = false;
+    saltPrints.visible = true;
+    saltPrints.position.set(state.saltLine.x, 0, state.saltLine.z);
+  } else { saltMesh.visible = false; saltPrints.visible = false; }
+  // v24: shadow + reflection follow her real position; the shadow's reach
+  // grows as hesitation runs out — she closes, drawn on the flood itself.
+  {
+    const dx = player.x - mothPos.x, dz = player.z - mothPos.z;
+    const distToMara = Math.hypot(dx, dz) || 1;
+    const reach = Math.min(distToMara * .92,
+      4.4 + (4 - Math.max(0, state.forkTimer)) * 1.6 + Math.sin(t * 1.7) * .25);
+    const ux = dx / distToMara, uz = dz / distToMara;
+    shadowMesh.scale.set(1, reach, 1);
+    shadowMesh.position.set(mothPos.x + ux * reach / 2, .14, mothPos.z + uz * reach / 2);
+    shadowMesh.rotation.z = Math.atan2(ux, uz) + Math.PI;
+    shadowHead.position.set(mothPos.x + ux * reach, .145, mothPos.z + uz * reach);
+    shadowHead.rotation.z = Math.atan2(ux, uz) + Math.PI;
+    const showThreat = state.mode === 'play';
+    shadowMesh.visible = shadowHead.visible = eyeReflect.visible = showThreat;
+    eyeReflect.position.set(mothPos.x, 0, mothPos.z + 3.1);
+    eyeReflect.children.forEach((c, i) => {
+      if (i < 2) c.material.opacity = .62 + Math.sin(t * 2.3 + i) * .22;
+    });
+  }
   place('wickLabel', state.decoy ? state.decoy.x : 0, 2.1, state.decoy ? state.decoy.z : 0,
     state.decoy && state.decoy.known
       ? 'YOUR WICK · SHE IGNORES IT — ' + Math.ceil(state.decoy.timer) + 's'
