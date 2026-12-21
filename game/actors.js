@@ -108,7 +108,7 @@ function animateMara(mara, t, speed) {
   const flicker = .92 + Math.sin(t * 11) * .04 + Math.sin(t * 23.7) * .04;
   u.glow.intensity = 4.4 * flicker * (mara.userData.bright === false ? .45 : 1.25);
   u.spot.intensity = 3.4 * flicker * (mara.userData.bright === false ? .35 : 1.3);
-  u.cone.material.opacity = mara.userData.bright === false ? .05 : .47;
+  u.cone.material.opacity = mara.userData.bright === false ? .05 : .34;
   u.cone.scale.x = (mara.userData.refits || []).includes('wide-wick') ? 1.35 : 1;
   u.cone.scale.set(1, mara.userData.bright === false ? .55 : 1, 1);
   (u.ripples || []).forEach((ring, i) => {
@@ -143,8 +143,8 @@ function buildMothwife() {
     new THREE.MeshStandardMaterial({ color: 0xe9e2cc, roughness: .95 }));
   collar.rotation.x = Math.PI / 2 - .25; collar.position.y = 3.92; g.add(collar);
   cyl(.1, .13, .55, skinPale, 0, 4.2, 0, g, 10); // neck
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.43, 18, 14),
-    new THREE.MeshBasicMaterial({ color: 0xd6e6cf }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.52, 18, 14),
+    new THREE.MeshBasicMaterial({ color: 0xe9f2dc }));
   head.scale.set(.82, 1.35, .9); head.position.y = 4.78; head.castShadow = true; g.add(head);
   // Dark hair veil falling past her shoulders.
   const veil = cyl(.27, .48, 1.55, new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1, transparent: true, opacity: .92 }), 0, 3.62, .2, g, 14);
@@ -153,7 +153,7 @@ function buildMothwife() {
     const socket = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0x060a0c }));
     socket.scale.set(1.15, 1.5, .45); socket.position.set(x*1.25, 4.90, -.34); g.add(socket);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.085, 8, 8),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.11, 8, 8),
       new THREE.MeshBasicMaterial({ color: 0xffc46b }));
     eye.position.set(x*1.25, 4.90, -.42); g.add(eye);
     const eyeHalo = new THREE.Mesh(new THREE.SphereGeometry(.52, 10, 8),
@@ -240,7 +240,7 @@ function buildMothwife() {
     g.add(crust);
   }
   // Half-seen rim: a cold edge light that only ever outlines one side.
-  const rim = new THREE.PointLight(0x9fe8d8, 22, 30, 1.1);
+  const rim = new THREE.PointLight(0x9fe8d8, 34, 34, 1.1);
   rim.position.set(-2.2, 3.6, -1.5); g.add(rim);
   const refl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20),
     new THREE.MeshBasicMaterial({ color: 0x0a1418, transparent: true, opacity: .55, depthWrite: false }));

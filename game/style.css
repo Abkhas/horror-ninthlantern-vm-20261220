@@ -103,3 +103,39 @@ html,body{width:100%;height:100%;overflow:hidden;background:#020807;font-family:
 #flank{font-size:12.5px;padding:4px 11px}
 
 #fork h2{font-size:14.5px;white-space:nowrap;padding:3px 12px}
+
+/* v11 scene-first: scene ~70%, HUD cut to title + giant % + one proof
+   panel + slim vitals line + one row of five priced chips */
+#top b{font-size:31px}
+#top span{font-size:10.5px}
+#stage{display:none}
+#monster>b{font-size:98px}
+#monster label{font-size:14px}
+#learned{width:302px;background:rgba(2,10,9,.62)}
+#learnedRows div{font-size:11.5px;line-height:1.5}
+#vitals{bottom:104px;left:18px;display:flex;align-items:center;gap:14px;padding:6px 12px;background:rgba(2,10,9,.58)}
+.vit b{font-size:30px}.vit.small b{font-size:24px}
+.vit i{width:74px}
+#seals{margin-top:0;font-size:15px}
+#fork{left:50%;width:min(940px,95vw);bottom:34px}
+#fork h2{font-size:17px;padding:5px 18px}
+#forkRow{gap:7px;margin-top:7px}
+#fork button{padding:7px 10px;gap:8px;background:rgba(4,16,14,.78)}
+#fork button b{font-size:17px;width:27px;height:27px;line-height:27px}
+#fork button span{font-size:15.5px;letter-spacing:.6px}
+#fork button small{font-size:10px;letter-spacing:.3px}
+#panel .card{background:rgba(2,10,9,.62);max-width:560px}
+#panel h1{font-size:62px}
+#panel .stats div b{font-size:42px}
+#vignette{background:radial-gradient(ellipse at 46% 42%,transparent 30%,rgba(0,0,0,.68) 74%,rgba(0,0,0,.97) 100%)}
+
+/* v11 r2 fixes */
+#learned{width:318px}
+#vitals{flex-direction:column;align-items:flex-start;gap:2px;bottom:112px}
+#fork button{min-height:56px}
+#fork button span{font-size:14.5px}
+#fork button small{font-size:9.5px}
+
+/* v11 r3 */
+#vitals{bottom:150px}
+#seals span{font-size:11px}

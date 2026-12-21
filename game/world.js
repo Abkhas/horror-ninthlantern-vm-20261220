@@ -222,12 +222,12 @@ function buildArcade() {
   // Half-seen staging: a drowned stall post + hanging net stand between
   // the crossing and the centre lane, so she is read through/around
   // them — one eye and the reaching hand in the cone, the rest withheld.
-  const post = box(1.55, 9.5, .9, MAT.woodDark, 1.95, 4.75, -26.4);
+  const post = box(1.55, 9.5, .9, MAT.woodDark, 4.9, 4.75, -26.4);
   post.rotation.y = .18;
-  box(2.6, .35, .5, MAT.woodDark, 1.2, 8.6, -26.4).rotation.z = -.06;
+  box(2.6, .35, .5, MAT.woodDark, 4.2, 8.6, -26.4).rotation.z = -.06;
   const veilNet = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.6, 8, 8),
     new THREE.MeshBasicMaterial({ color: 0x0a201c, wireframe: true, transparent: true, opacity: .5, side: THREE.DoubleSide }));
-  veilNet.position.set(1.35, 5.4, -26.0); veilNet.rotation.y = .35;
+  veilNet.position.set(4.35, 5.4, -26.0); veilNet.rotation.y = .35;
   scene.add(veilNet);
   buildRouteRibbons();
   buildSeals(); buildForeground();
@@ -239,7 +239,7 @@ function buildRouteRibbons() {
   // carries her salt footprints — she already waits on that lane.
   const lanes = [
     { x: -4.6, color: 0x2a9d7a, opacity: .20 },
-    { x: 0, color: 0xff5a2a, opacity: .50 },
+    { x: 0, color: 0xff5a2a, opacity: .62 },
     { x: 4.6, color: 0x2a9d7a, opacity: .20 },
   ];
   lanes.forEach(lane => {

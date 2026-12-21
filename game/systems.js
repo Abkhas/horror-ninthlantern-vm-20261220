@@ -476,10 +476,10 @@ function learnedConsequences(s) {
   ensureMothMemory(s);
   const wait = mothIntercept(s);
   const rows = [];
-  if (wait.routeId) rows.push(wait.routeId.toUpperCase() + ' LANE ×' + wait.repeats + ' → WAITS THERE, SALTED CORNERS');
-  if (s.habits.wick >= 2) rows.push('THROWN WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS THE THROWER');
+  if (wait.routeId) rows.push(wait.routeId.toUpperCase() + ' LANE ×' + wait.repeats + ' → SHE WAITS THERE');
+  if (s.habits.wick >= 2) rows.push('THROWN WICK ×' + Math.floor(s.habits.wick) + ' → HUNTS YOU');
   else if (s.habits.wick >= 1) rows.push('THROWN WICK ×1 → ONE MORE AND SHE KNOWS');
-  if (s.habits.bright >= 2) rows.push('BURN BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS YOUR LIGHT');
+  if (s.habits.bright >= 2) rows.push('BURN BRIGHT ×' + Math.floor(s.habits.bright) + ' → FLANKS LIGHT');
   if ((s.saltUses || 0) >= 2) rows.push('SALT LINE ×' + s.saltUses + ' → STEPS OVER IT');
   else if ((s.saltUses || 0) === 1) rows.push('SALT LINE ×1 → HOLDS HER 2s NEXT TIME');
   if ((s.bellUses || 0) >= 2) rows.push('DRY BELL ×' + s.bellUses + ' → HUNTS THE RINGER');
